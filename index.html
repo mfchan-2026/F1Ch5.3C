@@ -1,0 +1,2951 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>《魔法勇者：百分數試煉》[虧蝕篇] | Magic Hero: Percentage Trial [Loss]</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. 核心變數與 Google Sites 無裁切彈性容器 (嚴禁 overflow: hidden 死鎖)
+       ========================================================================== */
+    :root {
+      --bg-gradient: linear-gradient(145deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--slate-900);
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    .kw-nowrap {
+      white-space: nowrap;
+      display: inline-block;
+    }
+
+    #app-container {
+      width: 100%;
+      max-width: 1340px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 8px 14px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 畫面受擊震動特效 */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-7px, 4px); }
+      40% { transform: translate(7px, -4px); }
+      60% { transform: translate(-5px, -2px); }
+      80% { transform: translate(5px, 2px); }
+    }
+    .shake-active {
+      animation: screenShake 0.42s ease-in-out;
+    }
+
+    /* ==========================================================================
+       2. 頂部全域功能列 (Top Utility Bar)
+       ========================================================================== */
+    .top-utility-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 30;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .utility-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .util-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .util-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .util-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .util-btn.hint-btn {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .util-btn.hint-btn:disabled {
+      background: rgba(148, 163, 184, 0.24);
+      border-color: rgba(148, 163, 184, 0.4);
+      color: #cbd5e1;
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+    .util-btn.quit-btn {
+      background: rgba(244, 63, 94, 0.25);
+      border-color: rgba(251, 113, 133, 0.55);
+      color: #ffe4e6;
+    }
+
+    /* 公式參考浮動卡片 */
+    .formula-popover {
+      position: absolute;
+      top: 42px;
+      right: 0;
+      width: min(560px, 94vw);
+      background: #ffffff;
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      padding: 12px 14px;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .formula-popover.open {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       3. 畫面容器切換
+       ========================================================================== */
+    .screen {
+      display: none;
+      flex: 1;
+      width: 100%;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       4. 首頁資訊區 (Start Screen)
+       ========================================================================== */
+    #start-screen {
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .start-card {
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(10, 12, 32, 0.35);
+      width: 100%;
+      max-width: 880px;
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    /* ==========================================================================
+       5. 戰鬥畫面 (Battle Screen - 左 60% 題目＋2×2面板＋舞台，右 40% 鍵盤)
+       ========================================================================== */
+    #battle-screen {
+      flex-direction: row;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    /* 左側主戰區 (約 60%) */
+    .battle-left-col {
+      flex: 1.55;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* 加大兩段式「委託情報」卡片 (純淨深色高對比考試字體，零彩色底色劇透) */
+    .context-story-box {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-left: 6px solid #1e293b;
+      border-radius: 15px;
+      padding: 10px 15px;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .quest-header-tag {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #475569;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quest-line-condition {
+      font-size: clamp(1.02rem, 1.38vw, 1.18rem);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.44;
+    }
+
+    .quest-line-question {
+      font-size: clamp(1.04rem, 1.42vw, 1.2rem);
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.44;
+      padding-top: 4px;
+      border-top: 1.5px dashed #cbd5e1;
+    }
+
+    /* 四元素 2x2 平等輸入面板 (上排：成本、虧蝕百分率；下排：虧蝕、售價) */
+    .elements-panel {
+      background: #ffffff;
+      border-radius: 15px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .elements-cards-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px 10px;
+    }
+
+    .el-card {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 5px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 52px;
+      transition: all 0.14s ease;
+    }
+    .el-card:hover {
+      border-color: #60a5fa;
+    }
+    .el-card.active-focus {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.24);
+    }
+
+    .el-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .base-100-tag {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.69rem;
+      font-weight: 900;
+      padding: 0 5px;
+      border-radius: 4px;
+    }
+
+    .el-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 2px;
+      min-height: 25px;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 1px;
+    }
+    .el-card.active-focus .el-value-row {
+      border-bottom-color: #2563eb;
+    }
+
+    .el-value-text {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.4px;
+    }
+
+    .el-unit-suffix {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #64748b;
+      margin-left: 3px;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .blink-bar {
+      color: #2563eb;
+      font-weight: 900;
+      animation: blinkCursor 1s infinite;
+    }
+    .empty-dash {
+      color: #94a3b8;
+      font-weight: 800;
+    }
+
+    /* 微視覺公式結構浮水印提示 (不劇透任何數字) */
+    .formula-structure-watermark {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #64748b;
+      background: #f1f5f9;
+      border-radius: 7px;
+      padding: 2px 8px;
+      letter-spacing: 0.2px;
+    }
+
+    /* 雙段式動態虧蝕比例條 (成本 100% 框架內：左藍收回售價 ＋ 右紅橙虛線損失虧蝕) */
+    .ratio-bar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ratio-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #475569;
+      gap: 6px;
+    }
+    .over50-badge {
+      background: #ffe4e6;
+      border: 1px solid #f43f5e;
+      color: #be123c;
+      font-size: 0.71rem;
+      font-weight: 900;
+      padding: 0 7px;
+      border-radius: 999px;
+      display: none;
+    }
+    .over50-badge.visible {
+      display: inline-block;
+    }
+    .dual-ratio-track {
+      width: 100%;
+      height: 11px;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+    .ratio-seg-selling {
+      height: 100%;
+      width: 0%;
+      background: #3b82f6;
+      transition: width 0.25s ease;
+    }
+    .ratio-seg-loss {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #ffe4e6,
+        #ffe4e6 5px,
+        #fda4af 5px,
+        #fda4af 10px
+      );
+      border-left: 2px dashed #e11d48;
+      transition: width 0.25s ease;
+    }
+
+    /* HUD 狀態列 */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .timer-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 3px 10px;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+    .timer-track {
+      width: 78px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: width 0.25s linear, background 0.25s ease;
+    }
+
+    /* RPG 戰鬥舞台 (橫幅僅顯示第 X 關・試煉戰場，零題型劇透) */
+    .rpg-stage {
+      flex: 1;
+      height: clamp(134px, 21vh, 162px);
+      min-height: 134px;
+      background: linear-gradient(180deg, #1b1846 0%, #2b2467 66%, #161433 100%);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 7px 14px 5px;
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .stage-scenery-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .stage-top-banner {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .quest-badge {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid #f59e0b;
+      color: #fde68a;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    .combatants-arena {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      flex: 1;
+      padding-bottom: 2px;
+    }
+
+    .combatant-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      width: 185px;
+    }
+
+    .hp-card {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 9px;
+      padding: 3px 9px;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+    .hp-card-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .hp-bar-track {
+      width: 100%;
+      height: 5px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: width 0.3s ease;
+    }
+    .hp-bar-fill.monster {
+      background: #ef4444;
+    }
+
+    .sprite-holder {
+      width: clamp(86px, 13vh, 108px);
+      height: clamp(86px, 13vh, 108px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .sprite-holder svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+    }
+
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .sprite-idle {
+      animation: idleFloat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes monsterDefeat {
+      0% { transform: scale(1) rotate(0deg); opacity: 1; }
+      40% { transform: scale(1.15) rotate(-10deg); filter: brightness(2.5); }
+      100% { transform: scale(0) rotate(25deg); opacity: 0; }
+    }
+    .anim-defeat {
+      animation: monsterDefeat 0.55s forwards ease-in;
+    }
+
+    .magic-beam {
+      position: absolute;
+      left: 26%;
+      bottom: 54px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #38bdf8 48%, rgba(56, 189, 248, 0) 75%);
+      box-shadow: 0 0 24px #38bdf8, 0 0 42px #818cf8;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+    @keyframes fireBeam {
+      0% { left: 26%; opacity: 1; transform: scale(0.7); }
+      80% { left: 68%; opacity: 1; transform: scale(1.35); }
+      100% { left: 73%; opacity: 0; transform: scale(1.8); }
+    }
+    .magic-beam.fire {
+      animation: fireBeam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .stage-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 20px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.24), rgba(56, 189, 248, 0.16));
+      border-top: 1.5px solid rgba(129, 140, 248, 0.4);
+      z-index: 2;
+    }
+
+    .success-toast {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      background: rgba(22, 163, 74, 0.96);
+      border: 2px solid #bbf7d0;
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 900;
+      padding: 9px 20px;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      z-index: 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .success-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ==========================================================================
+       6. 右側區域：自訂虛擬鍵盤 (頂部並排確認鍵 + 清除鍵 C + 下一格 ➔)
+       ========================================================================== */
+    .battle-right-col {
+      flex: 1;
+      max-width: 455px;
+      min-width: 305px;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 20px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 10px 26px rgba(10, 12, 32, 0.35);
+    }
+
+    .keypad-top-bar {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 7px;
+      align-items: stretch;
+    }
+
+    .keypad-display-box {
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 13px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .keypad-prompt-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      gap: 4px;
+    }
+
+    .keypad-input-readout {
+      font-size: 1.56rem;
+      font-weight: 900;
+      text-align: right;
+      color: #38bdf8;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+    }
+    .keypad-input-readout .placeholder {
+      color: #94a3b8;
+      font-size: 1.05rem;
+    }
+    .keypad-input-readout .fixed-pct {
+      color: #fbbf24;
+      font-size: 1.44rem;
+    }
+
+    .submit-key-btn {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      border: none;
+      border-bottom: 4px solid #14532d;
+      border-radius: 13px;
+      color: #ffffff;
+      font-size: 0.94rem;
+      font-weight: 900;
+      padding: 6px 7px;
+      cursor: pointer;
+      letter-spacing: 0.2px;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .submit-key-btn:disabled {
+      background: #334155;
+      border-bottom-color: #1e293b;
+      color: #cbd5e1;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+    .submit-key-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+
+    .keypad-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(5, minmax(38px, 1fr));
+      gap: 6px;
+    }
+
+    .num-key {
+      background: #ffffff;
+      border: none;
+      border-bottom: 3.5px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 1.36rem;
+      font-weight: 900;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease;
+    }
+    .num-key:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+    .num-key.key-clear {
+      background: #fef9c3;
+      border-bottom-color: #fde047;
+      color: #854d0e;
+      font-size: 1.05rem;
+    }
+    .num-key.key-back {
+      background: #fce7f3;
+      border-bottom-color: #f9a8d4;
+      color: #9d174d;
+      font-size: 1.24rem;
+    }
+    .num-key.key-next {
+      background: #dbeafe;
+      border-bottom-color: #93c5fd;
+      color: #1e40af;
+      font-size: 0.95rem;
+    }
+    .num-key.key-spacer {
+      background: rgba(255, 255, 255, 0.06);
+      border-bottom: 3.5px solid rgba(255, 255, 255, 0.08);
+      color: #64748b;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: default;
+    }
+
+    /* ==========================================================================
+       7. 高對比上下直式分數排版 (Stacked Vertical Fraction)
+       ========================================================================== */
+    .v-frac-equation {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 14px;
+      background: #ffffff;
+      border: 1.5px solid #fda4af;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #0f172a;
+      flex-wrap: wrap;
+    }
+    .v-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+    }
+    .v-frac-num {
+      padding: 0 8px 3px;
+      border-bottom: 3px solid #0f172a;
+      color: #1d4ed8;
+      font-size: 1.26rem;
+      font-weight: 900;
+    }
+    .v-frac-den {
+      padding: 3px 8px 0;
+      color: #7e22ce;
+      font-size: 1.26rem;
+      font-weight: 900;
+    }
+    .v-frac-ans {
+      color: #15803d;
+      font-size: 1.28rem;
+      font-weight: 900;
+    }
+
+    /* 迷你上下直式分數 (用於公式提示卡片雙行排版) */
+    .mini-v-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.1;
+      margin: 0 3px;
+      font-size: 0.78rem;
+    }
+    .mini-v-frac-num {
+      padding: 0 5px 2px;
+      border-bottom: 2px solid #1e293b;
+      color: #1d4ed8;
+      font-weight: 900;
+    }
+    .mini-v-frac-den {
+      padding: 2px 5px 0;
+      color: #7e22ce;
+      font-weight: 900;
+    }
+
+    /* ==========================================================================
+       8. Google Sites 矮視口自適應 (@media (max-height: 660px)) 與 iPad 直向適應
+       ========================================================================== */
+    @media (max-height: 660px) and (min-width: 921px) {
+      #app-container {
+        padding: 4px 10px 6px;
+      }
+      .top-utility-bar {
+        min-height: 30px;
+        margin-bottom: 4px;
+      }
+      .start-card {
+        padding: 10px 16px;
+        gap: 7px;
+      }
+      .context-story-box {
+        padding: 7px 12px;
+        gap: 3px;
+      }
+      .quest-line-condition, .quest-line-question {
+        font-size: 0.94rem;
+        line-height: 1.35;
+      }
+      .elements-panel {
+        padding: 6px 9px;
+        gap: 4px;
+      }
+      .el-card {
+        min-height: 46px;
+        padding: 4px 8px;
+      }
+      .el-value-text {
+        font-size: 1.18rem;
+      }
+      .rpg-stage {
+        height: 132px;
+        min-height: 132px;
+        padding: 5px 12px 4px;
+      }
+      .sprite-holder {
+        width: 88px;
+        height: 88px;
+      }
+      .battle-right-col {
+        padding: 7px;
+        gap: 5px;
+      }
+      .keypad-grid {
+        grid-template-rows: repeat(5, 35px);
+        gap: 4px;
+      }
+      .num-key {
+        font-size: 1.2rem;
+      }
+    }
+
+    /* iPad 直向 (Portrait, max-width: 920px)：上下飽滿佈局，觸控按鍵高度 56px */
+    @media (max-width: 920px) {
+      #app-container {
+        padding: 8px 12px 14px;
+        justify-content: space-between;
+      }
+      #battle-screen {
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .battle-left-col {
+        flex: 1;
+        gap: 8px;
+      }
+      .context-story-box {
+        padding: 12px 15px;
+      }
+      .quest-line-condition, .quest-line-question {
+        font-size: 1.08rem;
+      }
+      .rpg-stage {
+        flex: 1;
+        height: clamp(210px, 26vh, 250px);
+        min-height: 210px;
+        padding: 10px 16px 8px;
+      }
+      .combatant-box {
+        width: 210px;
+      }
+      .sprite-holder {
+        width: clamp(155px, 19vh, 185px);
+        height: clamp(155px, 19vh, 185px);
+      }
+      .battle-right-col {
+        flex: none;
+        max-width: 100%;
+        width: 100%;
+        padding: 12px;
+        gap: 8px;
+      }
+      .keypad-grid {
+        grid-template-rows: repeat(5, 56px);
+        gap: 7px;
+      }
+      .num-key {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-container">
+    <!-- 頂部全域功能列 -->
+    <header class="top-utility-bar">
+      <div class="brand-mini">
+        <span>⚔️ <span data-i18n="navTitle">魔法勇者：百分數試煉</span></span>
+        <span class="brand-badge" data-i18n="editionBadge">虧蝕篇</span>
+      </div>
+
+      <div class="utility-actions">
+        <button type="button" class="util-btn hint-btn" id="btn-formula-hint" style="display:none;" onclick="toggleFormulaPopover()">
+          <span id="hint-icon">💡</span> <span data-i18n="hintBtnText">公式提示</span>
+        </button>
+        <button type="button" class="util-btn quit-btn" id="btn-home-top" style="display:none;" onclick="requestQuitToHome()">
+          🏠 <span data-i18n="homeBtnText">返回主選單</span>
+        </button>
+        <button type="button" class="util-btn" id="btn-sound-toggle" onclick="toggleSound()">
+          🔊
+        </button>
+        <button type="button" class="util-btn" id="btn-lang-toggle" onclick="toggleLanguage()">
+          🌐 中文 / English
+        </button>
+      </div>
+
+      <!-- 公式提示折疊浮動卡片 (僅練習模式可用) -->
+      <div class="formula-popover" id="formula-popover">
+        <div class="flex justify-between items-center font-black text-amber-900 border-b border-amber-200 pb-1 text-sm">
+          <span>🔮 <span data-i18n="formulasHeader">商業虧蝕四大元素魔法公式</span></span>
+          <button type="button" onclick="toggleFormulaPopover()" class="border-none bg-transparent font-black cursor-pointer text-slate-500 text-base">✕</button>
+        </div>
+        <div class="flex flex-col gap-1.5" id="popover-formula-list"></div>
+      </div>
+    </header>
+
+    <!-- ========================================================================
+         1. 首頁資訊區 (Start Screen)
+         ======================================================================== -->
+    <main id="start-screen" class="screen active">
+      <div class="start-card">
+        <div class="text-center">
+          <h1 class="text-2xl sm:text-3xl font-black text-indigo-700 tracking-wide" data-i18n="heroMainTitle">《魔法勇者：百分數試煉》[虧蝕篇]</h1>
+          <p class="text-sm font-bold text-slate-500 mt-1" data-i18n="heroSubtitle">閱讀商店委託情報，自主整合「成本、虧蝕百分率、虧蝕、售價」四大元素，迎戰 10 關試煉魔物！</p>
+        </div>
+
+        <!-- 個人最佳成績徽章列 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 flex items-center justify-between text-sm font-extrabold text-slate-700">
+            <span>⚡ <span data-i18n="bestTimedLabel">限時挑戰最高分</span></span>
+            <span class="text-lg font-black text-indigo-600" id="best-timed-val">0</span>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 flex items-center justify-between text-sm font-extrabold text-slate-700">
+            <span>🌱 <span data-i18n="bestPracticeLabel">練習模式最高分</span></span>
+            <span class="text-lg font-black text-indigo-600" id="best-practice-val">0</span>
+          </div>
+        </div>
+
+        <!-- 四大元素魔法公式卡片 (分兩行上下排列＋建立方程逆推) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col gap-2">
+          <div class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+            🔮 <span data-i18n="formulasHeader">商業虧蝕四大元素魔法公式</span>
+          </div>
+          <div class="flex flex-col gap-1.5" id="home-formula-list"></div>
+        </div>
+
+        <!-- 雙模式分段切換器 -->
+        <div class="grid grid-cols-2 bg-slate-200 p-1 rounded-2xl gap-1" role="tablist">
+          <button type="button" class="mode-seg-btn active py-2 px-3 rounded-xl text-sm sm:text-base font-black text-indigo-700 bg-white shadow-sm cursor-pointer transition" id="seg-timed" onclick="selectMode('timed')">
+            ⚡ <span data-i18n="modeTimed">限時挑戰模式</span>
+          </button>
+          <button type="button" class="mode-seg-btn py-2 px-3 rounded-xl text-sm sm:text-base font-black text-slate-700 bg-transparent cursor-pointer transition" id="seg-practice" onclick="selectMode('practice')">
+            🌱 <span data-i18n="modePractice">練習模式</span>
+          </button>
+        </div>
+
+        <!-- 動態任務簡報區 -->
+        <div class="bg-blue-50 border-l-4 border-blue-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-blue-950 leading-relaxed" id="dynamic-briefing"></div>
+
+        <!-- 開始按鈕 -->
+        <button type="button" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white border-none rounded-2xl py-3.5 px-5 text-lg font-black tracking-wider cursor-pointer shadow-lg active:scale-[0.99] transition" onclick="startGame()">
+          ⚔️ <span data-i18n="startBtn">進入遊戲</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- ========================================================================
+         2. 戰鬥畫面 (Battle Screen)
+         ======================================================================== -->
+    <section id="battle-screen" class="screen">
+      <!-- 左側主戰區 -->
+      <div class="battle-left-col">
+        <!-- 1. 加大兩段式 HKDSE 公開試標準設問「委託情報」 -->
+        <div class="context-story-box" id="context-story-box"></div>
+
+        <!-- 2. 四元素 2x2 平等戰鬥情報面板 (上排：成本、虧蝕百分率；下排：虧蝕、售價) -->
+        <div class="elements-panel">
+          <div class="elements-cards-grid-2x2">
+            <!-- 左上：成本 (Cost Price) -->
+            <div class="el-card" id="card-cost" onclick="selectElementSlot('cost')">
+              <div class="el-title">
+                <span class="kw-nowrap" data-i18n="labelCost">成本 (Cost Price)</span>
+                <span class="base-100-tag">100%</span>
+              </div>
+              <div class="el-value-row">
+                <span class="el-value-text" id="val-cost"></span>
+              </div>
+            </div>
+
+            <!-- 右上：虧蝕百分率 (Loss %) - 保留固定 % 單位防呆 -->
+            <div class="el-card" id="card-lossPct" onclick="selectElementSlot('lossPct')">
+              <div class="el-title">
+                <span class="kw-nowrap" data-i18n="labelLossPct">虧蝕百分率 (Loss %)</span>
+              </div>
+              <div class="el-value-row">
+                <span class="el-value-text" id="val-lossPct"></span>
+                <span class="el-unit-suffix">%</span>
+              </div>
+            </div>
+
+            <!-- 左下：虧蝕 (Loss) -->
+            <div class="el-card" id="card-loss" onclick="selectElementSlot('loss')">
+              <div class="el-title">
+                <span class="kw-nowrap" data-i18n="labelLoss">虧蝕 (Loss)</span>
+              </div>
+              <div class="el-value-row">
+                <span class="el-value-text" id="val-loss"></span>
+              </div>
+            </div>
+
+            <!-- 右下：售價 (Selling Price) -->
+            <div class="el-card" id="card-selling" onclick="selectElementSlot('selling')">
+              <div class="el-title">
+                <span class="kw-nowrap" data-i18n="labelSelling">售價 (Selling Price)</span>
+              </div>
+              <div class="el-value-row">
+                <span class="el-value-text" id="val-selling"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 微視覺公式結構浮水印提示 -->
+          <div class="formula-structure-watermark" data-i18n="formulaWatermark">
+            成本 × 虧蝕百分率% ＝ 虧蝕 ｜ 成本 − 虧蝕 ＝ 售價（蝕讓一成半 ＝ 虧蝕百分率 15%）
+          </div>
+
+          <!-- 雙段式動態虧蝕比例條 (成本 100% 框架內：左藍收回售價 ＋ 右紅橙虛線損失虧蝕) -->
+          <div class="ratio-bar-section">
+            <div class="ratio-bar-meta">
+              <span id="ratio-bar-label">📏 雙段虧蝕比例條（成本 100% 框架 ＝ 藍：收回售價 ＋ 紅橙虛線：損失虧蝕）</span>
+              <span class="over50-badge" id="over50-badge" data-i18n="over50Warn">🔥 虧蝕突破 50%（虧蝕大於售價）</span>
+            </div>
+            <div class="dual-ratio-track">
+              <div class="ratio-seg-selling" id="ratio-seg-selling"></div>
+              <div class="ratio-seg-loss" id="ratio-seg-loss"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HUD 狀態列 -->
+        <div class="hud-bar">
+          <div class="hud-group">
+            <div class="hud-pill">
+              🏰 <span data-i18n="stageLabel">關卡</span>: <span id="hud-stage">1/10</span>
+            </div>
+            <div class="hud-pill">
+              ⭐ <span data-i18n="scoreLabel">得分</span>: <span id="hud-score">100</span>
+            </div>
+            <div class="hud-pill">
+              🔥 <span data-i18n="comboLabel">連擊</span>: <span id="hud-combo">0</span>
+            </div>
+            <div class="hud-pill">
+              ⏳ <span id="hud-elapsed">00:00</span>
+            </div>
+          </div>
+
+          <div class="timer-wrapper" id="timer-wrapper">
+            <span>⏱️</span>
+            <div class="timer-track">
+              <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <span id="timer-text">60s</span>
+          </div>
+        </div>
+
+        <!-- 3. RPG 戰鬥舞台 (橫幅僅顯示第 X 關・試煉戰場，零題型劇透) -->
+        <div class="rpg-stage" id="rpg-stage">
+          <svg class="stage-scenery-bg" viewBox="0 0 800 300" preserveAspectRatio="none">
+            <defs>
+              <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="660" cy="58" r="46" fill="url(#moonGlow)" />
+            <circle cx="660" cy="58" r="16" fill="#fef3c7" opacity="0.85" />
+            <circle cx="95" cy="45" r="2.2" fill="#e0e7ff" opacity="0.8" />
+            <circle cx="210" cy="30" r="1.8" fill="#fde68a" opacity="0.9" />
+            <circle cx="340" cy="55" r="2.5" fill="#c7d2fe" opacity="0.7" />
+            <circle cx="480" cy="28" r="2" fill="#fef08a" opacity="0.85" />
+            <polygon points="0,275 130,130 280,275" fill="#17153b" opacity="0.75" />
+            <polygon points="190,275 370,110 560,275" fill="#1e1b4b" opacity="0.85" />
+            <polygon points="460,275 640,125 800,275" fill="#17153b" opacity="0.8" />
+            <ellipse cx="215" cy="274" rx="105" ry="14" fill="rgba(56, 189, 248, 0.22)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="8 5" />
+            <ellipse cx="585" cy="274" rx="110" ry="15" fill="rgba(244, 63, 94, 0.22)" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="8 5" />
+          </svg>
+
+          <div class="stage-top-banner">
+            <span class="quest-badge" id="quest-banner">第 1 關・試煉戰場</span>
+          </div>
+
+          <div class="combatants-arena">
+            <!-- 魔法勇者 -->
+            <div class="combatant-box">
+              <div class="hp-card">
+                <div class="hp-card-top">
+                  <span data-i18n="heroName">魔法勇者</span>
+                  <span id="hero-hp-text">100%</span>
+                </div>
+                <div class="hp-bar-track">
+                  <div class="hp-bar-fill" id="hero-hp-bar"></div>
+                </div>
+              </div>
+              <div class="sprite-holder sprite-idle" id="hero-sprite-box"></div>
+            </div>
+
+            <!-- 魔法攻擊光波 -->
+            <div class="magic-beam" id="magic-beam"></div>
+
+            <!-- 關卡魔物 -->
+            <div class="combatant-box">
+              <div class="hp-card">
+                <div class="hp-card-top">
+                  <span id="monster-name">商路史萊姆</span>
+                  <span id="monster-hp-text">100%</span>
+                </div>
+                <div class="hp-bar-track">
+                  <div class="hp-bar-fill monster" id="monster-hp-bar"></div>
+                </div>
+              </div>
+              <div class="sprite-holder sprite-idle" id="monster-sprite-box"></div>
+            </div>
+          </div>
+
+          <div class="stage-floor"></div>
+          <div class="success-toast" id="success-toast">⚔️ 命中要害！</div>
+        </div>
+      </div>
+
+      <!-- 右側虛擬觸控鍵盤區 (含頂部並排確認鍵、清除鍵 C 與 下一格 ➔) -->
+      <aside class="battle-right-col">
+        <div class="keypad-top-bar">
+          <div class="keypad-display-box">
+            <div class="keypad-prompt-label">
+              <span id="keypad-target-prompt">正在填寫：成本</span>
+              <span id="keypad-stage-tag" style="color:#fbbf24;">Lv.1</span>
+            </div>
+            <div class="keypad-input-readout" id="keypad-readout">
+              <span class="placeholder">—</span>
+            </div>
+          </div>
+
+          <button type="button" class="submit-key-btn" id="btn-submit-answer" onclick="submitAnswer()" disabled>
+            <span id="submit-btn-icon">🔒</span>
+            <span id="submit-btn-text">請填妥四項數值</span>
+          </button>
+        </div>
+
+        <div class="keypad-grid">
+          <button type="button" class="num-key" onclick="pressDigit('1')">1</button>
+          <button type="button" class="num-key" onclick="pressDigit('2')">2</button>
+          <button type="button" class="num-key" onclick="pressDigit('3')">3</button>
+          <button type="button" class="num-key" onclick="pressDigit('4')">4</button>
+          <button type="button" class="num-key" onclick="pressDigit('5')">5</button>
+          <button type="button" class="num-key" onclick="pressDigit('6')">6</button>
+          <button type="button" class="num-key" onclick="pressDigit('7')">7</button>
+          <button type="button" class="num-key" onclick="pressDigit('8')">8</button>
+          <button type="button" class="num-key" onclick="pressDigit('9')">9</button>
+          <button type="button" class="num-key key-clear" onclick="clearInput()" data-i18n="keyClear">C</button>
+          <button type="button" class="num-key" onclick="pressDigit('0')">0</button>
+          <button type="button" class="num-key" onclick="pressDecimal()">.</button>
+          <div class="num-key key-spacer">LOSS</div>
+          <button type="button" class="num-key key-back" onclick="backspaceInput()">⌫</button>
+          <button type="button" class="num-key key-next" onclick="advanceNextSlot()" data-i18n="keyNext">下一格 ➔</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ========================================================================
+         3. 通關結算與任務失敗畫面 (Result Screen - 含教師批改戰況摘要)
+         ======================================================================== -->
+    <section id="result-screen" class="screen items-center justify-center py-1">
+      <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl p-4 sm:p-6 flex flex-col items-center gap-3 text-center">
+        <div class="text-xs sm:text-sm font-black text-indigo-700 bg-indigo-50 border border-indigo-200 px-3.5 py-1 rounded-full" data-i18n="resultRecordHeader">
+          📜 《魔法勇者：百分數試煉》[虧蝕篇] — 學習戰績紀錄卡
+        </div>
+
+        <div class="flex flex-col items-center gap-1">
+          <div id="result-hero-svg" class="w-24 h-24"></div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-wide" id="result-title">PERFECT CLEAR!</h2>
+          <p class="text-xs sm:text-sm font-extrabold text-slate-600" id="result-subtitle"></p>
+        </div>
+
+        <div class="w-full bg-red-50 border border-red-200 rounded-xl p-2.5 text-sm font-extrabold text-red-900 hidden" id="gameover-formula-reminder"></div>
+
+        <!-- 三大階段題型掌握度星級診斷列 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full" id="mastery-grid"></div>
+
+        <!-- 冒險者紀錄欄 & 教師批改戰況摘要 -->
+        <div class="w-full bg-slate-100 border border-slate-300 rounded-2xl p-3 flex flex-col gap-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-xs text-slate-500 font-bold" data-i18n="recModeLabel">挑戰模式</div>
+              <div class="text-sm sm:text-base font-black text-slate-900" id="rec-mode-val">⚡ 限時挑戰</div>
+            </div>
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-xs text-slate-500 font-bold" data-i18n="recScoreLabel">最終得分</div>
+              <div class="text-sm sm:text-base font-black text-blue-600" id="rec-score-val">0</div>
+            </div>
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-xs text-slate-500 font-bold" data-i18n="recTimeLabel">總耗時</div>
+              <div class="text-sm sm:text-base font-black text-slate-900" id="rec-time-val">00:00</div>
+            </div>
+            <div class="bg-white rounded-xl p-2 border border-slate-200">
+              <div class="text-xs text-slate-500 font-bold" data-i18n="recComboLabel">最高連擊</div>
+              <div class="text-sm sm:text-base font-black text-amber-600" id="rec-combo-val">0</div>
+            </div>
+          </div>
+
+          <!-- 教師檢核總覽（戰況摘要） -->
+          <div class="bg-white border border-indigo-200 rounded-xl px-3 py-2 text-left text-xs sm:text-sm font-extrabold text-slate-800" id="battle-log-summary"></div>
+
+          <!-- 學生班別／座號／姓名輸入框 -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+            <label for="student-name-input" class="text-xs sm:text-sm font-extrabold text-slate-700 whitespace-nowrap" data-i18n="studentInfoLabel">📝 班別／座號／姓名：</label>
+            <input type="text" id="student-name-input" class="flex-1 border-2 border-slate-300 focus:border-indigo-500 focus:outline-none rounded-xl px-3 py-1.5 text-sm font-bold text-slate-900 bg-white" data-i18n-placeholder="studentInfoPlaceholder" placeholder="例：1A (12) 陳大文（方便截圖繳交功課）" />
+          </div>
+        </div>
+
+        <button type="button" class="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white border-none rounded-2xl py-3 px-9 text-base sm:text-lg font-black cursor-pointer shadow-lg active:scale-95 transition" onclick="startGame()">
+          🔁 <span id="play-again-text" data-i18n="playAgainBtn">再玩一次</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. 自訂 CSS 彈窗 (四步階梯錯題診斷 & 中途退出確認，零原生 confirm/alert)
+         ======================================================================== -->
+    <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50" id="error-modal-overlay">
+      <div class="bg-white rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl border-t-8 border-rose-600 flex flex-col gap-3" id="error-dialog-card">
+        <div class="text-lg sm:text-xl font-black text-rose-700 flex items-center gap-2" id="error-dialog-header">
+          <span id="error-dialog-icon">💥</span>
+          <span id="error-dialog-title-text">攻擊偏離！勇者能量 -20%</span>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed" id="error-formula-detail"></div>
+        <div class="bg-amber-50 border-l-4 border-amber-400 rounded-xl p-3 text-xs sm:text-sm font-extrabold text-amber-900 leading-relaxed" id="error-calc-tip"></div>
+        <button type="button" class="w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white border-none rounded-2xl py-3 font-black text-base cursor-pointer disabled:opacity-50" id="btn-retry-question" onclick="confirmRetryQuestion()">
+          🔄 <span id="retry-btn-label" data-i18n="retryBtn">繼續挑戰（同題型新數字）</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50" id="quit-confirm-overlay">
+      <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border-t-8 border-amber-500 flex flex-col gap-3 text-center">
+        <div class="text-xl font-black text-slate-900">🏠 <span data-i18n="quitModalTitle">確定要返回主選單嗎？</span></div>
+        <div class="text-sm font-bold text-slate-600 leading-relaxed" data-i18n="quitModalDesc">中途退出將會放棄目前關卡進度與本局得分，確定要離開試煉嗎？</div>
+        <div class="grid grid-cols-2 gap-3 mt-1">
+          <button type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-800 border-none rounded-xl py-2.5 font-black text-sm cursor-pointer" onclick="cancelQuitToHome()" data-i18n="quitModalCancel">繼續挑戰</button>
+          <button type="button" class="bg-rose-600 hover:bg-rose-700 text-white border-none rounded-xl py-2.5 font-black text-sm cursor-pointer" onclick="confirmQuitToHome()" data-i18n="quitModalOk">確認退出</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 安全儲存容錯模組 (SafeStorage - Google Sites 沙盒與無痕瀏覽記憶體備援)
+       ========================================================================== */
+    const SafeStorage = {
+      memoryStore: {},
+      getItem(key) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : (Object.prototype.hasOwnProperty.call(this.memoryStore, key) ? this.memoryStore[key] : null);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(this.memoryStore, key) ? this.memoryStore[key] : null;
+        }
+      },
+      setItem(key, value) {
+        const strVal = String(value);
+        this.memoryStore[key] = strVal;
+        try {
+          window.localStorage.setItem(key, strVal);
+        } catch (err) {
+          // 跨網域沙盒阻擋 localStorage 時靜默切換記憶體儲存
+        }
+      }
+    };
+
+    /* ==========================================================================
+       2. Web Audio API 內建音效合成器
+       ========================================================================== */
+    const sfx = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, type, duration, offset = 0, vol = 0.15) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + offset;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      click() { this.playTone(540, 'sine', 0.055, 0, 0.1); },
+      switchSlot() { this.playTone(680, 'sine', 0.065, 0, 0.11); },
+      formatWarn() { this.playTone(440, 'triangle', 0.12, 0, 0.14); this.playTone(520, 'triangle', 0.14, 0.1, 0.14); },
+      correct() {
+        this.playTone(523.25, 'triangle', 0.12, 0, 0.18);
+        this.playTone(659.25, 'triangle', 0.12, 0.08, 0.18);
+        this.playTone(783.99, 'triangle', 0.22, 0.16, 0.2);
+      },
+      combo() {
+        this.playTone(587.33, 'sine', 0.1, 0, 0.18);
+        this.playTone(783.99, 'sine', 0.1, 0.07, 0.18);
+        this.playTone(1046.5, 'triangle', 0.28, 0.14, 0.22);
+      },
+      wrong() {
+        this.playTone(220, 'sawtooth', 0.18, 0, 0.18);
+        this.playTone(165, 'sawtooth', 0.28, 0.14, 0.2);
+      },
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.11, 0.22, 0.33, 0.5, 0.64];
+        notes.forEach((n, idx) => this.playTone(n, 'triangle', 0.25, times[idx], 0.2));
+      },
+      gameover() {
+        [392, 349.23, 329.63, 261.63].forEach((n, idx) => this.playTone(n, 'sawtooth', 0.28, idx * 0.18, 0.15));
+      }
+    };
+
+    /* ==========================================================================
+       3. 雙語字典 (標題統一為《魔法勇者：百分數試煉》[虧蝕篇]，零問號 ?)
+       ========================================================================== */
+    const I18N = {
+      zh: {
+        navTitle: '魔法勇者：百分數試煉',
+        editionBadge: '虧蝕篇',
+        heroMainTitle: '《魔法勇者：百分數試煉》[虧蝕篇]',
+        heroSubtitle: '閱讀商店委託情報，自主整合「成本、虧蝕百分率、虧蝕、售價」四大元素，迎戰 10 關試煉魔物！',
+        resultRecordHeader: '📜 《魔法勇者：百分數試煉》[虧蝕篇] — 學習戰績紀錄卡',
+        bestTimedLabel: '限時挑戰最高分',
+        bestPracticeLabel: '練習模式最高分',
+        formulasHeader: '商業虧蝕四大元素魔法公式',
+        tagLossSell: '正向求虧蝕與售價',
+        tagLossPct: '求虧蝕百分率',
+        tagCost: '逆推成本（建立方程求解）',
+        formulaLossSellHTML: `
+          <div class="flex flex-col gap-1 leading-snug">
+            <div>① <span class="kw-nowrap">虧蝕</span> = <span class="kw-nowrap">成本</span> × <span class="kw-nowrap">虧蝕百分率</span></div>
+            <div>② <span class="kw-nowrap">售價</span> = <span class="kw-nowrap">成本</span> − <span class="kw-nowrap">虧蝕</span></div>
+          </div>`,
+        formulaLossPctHTML: `
+          <div class="flex flex-col gap-1 leading-snug">
+            <div>① <span class="kw-nowrap">虧蝕</span> = <span class="kw-nowrap">成本</span> − <span class="kw-nowrap">售價</span></div>
+            <div class="flex items-center flex-wrap gap-1">② <span class="kw-nowrap">虧蝕百分率</span> = <span class="mini-v-frac"><span class="mini-v-frac-num">虧蝕</span><span class="mini-v-frac-den">成本</span></span> × 100%</div>
+          </div>`,
+        formulaCostHTML: `
+          <div class="flex flex-col gap-1 leading-snug">
+            <div>① 已知虧蝕：設成本為 <i class="font-serif font-black text-indigo-700">x</i>，建立方程 <span class="kw-nowrap font-black text-slate-900"><i class="font-serif">x</i> × 虧蝕百分率 = 虧蝕</span></div>
+            <div>② 已知售價：設成本為 <i class="font-serif font-black text-indigo-700">x</i>，建立方程 <span class="kw-nowrap font-black text-slate-900"><i class="font-serif">x</i> × (1 − 虧蝕百分率) = 售價</span></div>
+          </div>`,
+        modeTimed: '限時挑戰模式',
+        modePractice: '練習模式',
+        briefingTimed: '⚡ <b>限時挑戰模式規則：</b>基礎底分 100 分，每題答對 +50 分；<b>每題限時 60 秒，若於 20 秒內極速答對額外觸發 +20 分速度加成</b>！自行辨識兩個已知數（留意「蝕讓一成半＝虧蝕百分率 15%」），填滿四格後確認送出（累計 5 次錯誤任務失敗，公式提示已鎖定）。',
+        briefingPractice: '🌱 <b>練習模式規則：</b>無時間限制，適合搭配計算機穩健拆解「成本、虧蝕百分率、虧蝕、售價」四元素關係（基礎底分 100 分 + 每題答對 +50 分，不設速度加成）。填滿四格即可確認送出，可隨時點擊「💡 公式提示」查閱公式。',
+        startBtn: '進入遊戲',
+        hintBtnText: '公式提示',
+        homeBtnText: '返回主選單',
+        quitModalTitle: '確定要返回主選單嗎？',
+        quitModalDesc: '中途退出將會放棄目前關卡進度與本局得分，確定要離開試煉嗎？',
+        quitModalCancel: '繼續挑戰',
+        quitModalOk: '確認退出',
+        questBriefTag: '📋 委託情報（請自行閱讀題幹，找出兩個已知數並推算餘下兩項填滿四格）',
+        labelCost: '成本 (Cost Price)',
+        labelLossPct: '虧蝕百分率 (Loss %)',
+        labelLoss: '虧蝕 (Loss)',
+        labelSelling: '售價 (Selling Price)',
+        formulaWatermark: '成本 × 虧蝕百分率% ＝ 虧蝕 ｜ 成本 − 虧蝕 ＝ 售價（蝕讓一成半 ＝ 虧蝕百分率 15%）',
+        over50Warn: '🔥 虧蝕突破 50%（虧蝕大於售價）',
+        ratioActiveLabel: '📏 雙段虧蝕比例條（成本 100% 框架 ＝ 藍：收回售價 ＋ 紅橙虛線：損失虧蝕）',
+        ratioFadedLabel: '🛡️ 高階試煉（鷹架漸撤：送出答案後才揭曉虧蝕比例條）',
+        stageLabel: '關卡',
+        scoreLabel: '得分',
+        comboLabel: '連擊',
+        heroName: '魔法勇者',
+        questBanner: (st) => `第 ${st} 關・試煉戰場`,
+        promptPrefix: '正在填寫：',
+        keyClear: 'C',
+        keyNext: '下一格 ➔',
+        submitLockedText: '請填妥四項數值',
+        submitReadyText: '確認送出',
+        errorDialogTitle: '攻擊偏離！勇者能量 -20%',
+        errorDialogMisplacedTitle: '讀題診斷！勇者能量 -20%',
+        errorDialogMythTitle: '經典迷思警示！勇者能量 -20%',
+        formatDialogTitle: '輸入格式小提醒（本次不扣能量）',
+        retryBtn: '繼續挑戰（同題型新數字）',
+        retryFormatBtn: '返回修改虧蝕百分率欄位',
+        hitNormal: '⚔️ 命中要害！+50 分',
+        hitSpeed: '⚡ 極速神算！+50 分 (+20 速度加成)',
+        timeoutMsg: '⏰ 時間到！魔法詠唱超時，能量 -20%',
+        perfectTitle: 'PERFECT CLEAR!',
+        perfectSub: '特別形態勇者（金色聖光／傳說形態）— 滿血零失誤精通商業虧蝕！',
+        clearedTitle: 'STAGE CLEARED!',
+        clearedSub: '標準形態勇者（堅毅戰損形態）— 成功通過全部 10 關試煉！',
+        gameoverTitle: '魔力暫時耗盡！',
+        gameoverSub: '勇者需要稍作整頓，檢視下方公式提示後再重新出發吧！',
+        recModeLabel: '挑戰模式',
+        recScoreLabel: '最終得分',
+        recTimeLabel: '總耗時',
+        recComboLabel: '最高連擊',
+        studentInfoLabel: '📝 班別／座號／姓名：',
+        studentInfoPlaceholder: '例：1A (12) 陳大文（方便截圖繳交功課）',
+        playAgainBtn: '再玩一次',
+        retryAllBtn: '重新挑戰（從第 1 關再戰）',
+        masteryTitles: {
+          forward: '第 1–4 關：正向求虧蝕與售價',
+          lossPct: '第 5–6、10 關：求虧蝕百分率',
+          inverse: '第 7–9 關：逆推成本與虧蝕'
+        }
+      },
+      en: {
+        navTitle: 'Magic Hero: Percentage Trial',
+        editionBadge: 'Loss',
+        heroMainTitle: 'Magic Hero: Percentage Trial [Loss]',
+        heroSubtitle: 'Read the shop brief, connect Cost Price, Loss %, Loss & Selling Price on your own, and clear all 10 stages!',
+        resultRecordHeader: '📜 Magic Hero: Percentage Trial [Loss] — Battle Record Card',
+        bestTimedLabel: 'Timed Mode Best',
+        bestPracticeLabel: 'Practice Mode Best',
+        formulasHeader: 'Four-Element Commercial Loss Formulas',
+        tagLossSell: 'Find Loss & Selling',
+        tagLossPct: 'Find Loss %',
+        tagCost: 'Reverse Cost Price (Set Up Equation)',
+        formulaLossSellHTML: `
+          <div class="flex flex-col gap-1 leading-snug">
+            <div>① <span class="kw-nowrap">Loss</span> = <span class="kw-nowrap">Cost Price</span> × <span class="kw-nowrap">Loss %</span></div>
+            <div>② <span class="kw-nowrap">Selling Price</span> = <span class="kw-nowrap">Cost Price</span> − <span class="kw-nowrap">Loss</span></div>
+          </div>`,
+        formulaLossPctHTML: `
+          <div class="flex flex-col gap-1 leading-snug">
+            <div>① <span class="kw-nowrap">Loss</span> = <span class="kw-nowrap">Cost Price</span> − <span class="kw-nowrap">Selling Price</span></div>
+            <div class="flex items-center flex-wrap gap-1">② <span class="kw-nowrap">Loss %</span> = <span class="mini-v-frac"><span class="mini-v-frac-num">Loss</span><span class="mini-v-frac-den">Cost Price</span></span> × 100%</div>
+          </div>`,
+        formulaCostHTML: `
+          <div class="flex flex-col gap-1 leading-snug">
+            <div>① Given Loss: Let <i class="font-serif font-black text-indigo-700">x</i> be the cost price: <span class="kw-nowrap font-black text-slate-900"><i class="font-serif">x</i> × Loss % = Loss</span></div>
+            <div>② Given Selling Price: Let <i class="font-serif font-black text-indigo-700">x</i> be the cost price: <span class="kw-nowrap font-black text-slate-900"><i class="font-serif">x</i> × (1 − Loss %) = Selling Price</span></div>
+          </div>`,
+        modeTimed: 'Timed Challenge',
+        modePractice: 'Practice Mode',
+        briefingTimed: '⚡ <b>Timed Challenge Rules:</b> Base score 100 pts, +50 pts per hit. <b>60s per question; answer within 20s for a +20 pts Speed Bonus</b>! Extract 2 given values from the brief, fill all 4 cards, and submit (5 mistakes = Mission Failed; hints locked).',
+        briefingPractice: '🌱 <b>Practice Mode Rules:</b> No time limit—ideal for practicing with a calculator (100 base pts + 50 pts per hit). Fill all 4 cards to unlock Submit, and open "💡 Formula Hint" anytime.',
+        startBtn: 'Start Game',
+        hintBtnText: 'Formula Hint',
+        homeBtnText: 'Quit',
+        quitModalTitle: 'Return to Main Menu?',
+        quitModalDesc: 'Quitting mid-trial will forfeit your current stage progress and score. Are you sure?',
+        quitModalCancel: 'Keep Playing',
+        quitModalOk: 'Confirm Quit',
+        questBriefTag: '📋 Quest Briefing (Extract the 2 given values from the text and compute the other 2)',
+        labelCost: 'Cost Price',
+        labelLossPct: 'Loss %',
+        labelLoss: 'Loss',
+        labelSelling: 'Selling Price',
+        formulaWatermark: 'Cost Price × Loss % ＝ Loss ｜ Cost Price − Loss ＝ Selling Price',
+        over50Warn: '🔥 Over 50% Loss (Loss > Selling Price)',
+        ratioActiveLabel: '📏 Loss Bar (Cost Price 100% = Blue: Selling Price + Dashed Red: Loss)',
+        ratioFadedLabel: '🛡️ Advanced Trial (Scaffolding Faded: Revealed after Submit)',
+        stageLabel: 'Stage',
+        scoreLabel: 'Score',
+        comboLabel: 'Combo',
+        heroName: 'Magic Hero',
+        questBanner: (st) => `Stage ${st} · Trial Arena`,
+        promptPrefix: 'Editing: ',
+        keyClear: 'C',
+        keyNext: 'Next ➔',
+        submitLockedText: 'Fill All 4 Values',
+        submitReadyText: 'Submit Attack',
+        errorDialogTitle: 'Attack Missed! Hero HP -20%',
+        errorDialogMisplacedTitle: 'Reading Check! Hero HP -20%',
+        errorDialogMythTitle: 'Classic Trap Alert! Hero HP -20%',
+        formatDialogTitle: 'Format Reminder (No HP Penalty)',
+        retryBtn: 'Continue (New Numbers)',
+        retryFormatBtn: 'Back to Edit Loss %',
+        hitNormal: '⚔️ Direct Hit! +50 pts',
+        hitSpeed: '⚡ Lightning Calc! +50 pts (+20 Speed Bonus)',
+        timeoutMsg: '⏰ Time Up! Spell delayed, HP -20%',
+        perfectTitle: 'PERFECT CLEAR!',
+        perfectSub: 'Special Hero Form (Golden Radiance / Legendary Form) — Flawless Mastery!',
+        clearedTitle: 'STAGE CLEARED!',
+        clearedSub: 'Standard Hero Form (Battle-Hardened Form) — All 10 Stages Cleared!',
+        gameoverTitle: 'Mana Temporarily Depleted!',
+        gameoverSub: 'Review the formula tip below and challenge the trial again!',
+        recModeLabel: 'Mode',
+        recScoreLabel: 'Final Score',
+        recTimeLabel: 'Total Time',
+        recComboLabel: 'Max Combo',
+        studentInfoLabel: '📝 Class / No. / Name:',
+        studentInfoPlaceholder: 'e.g. 1A (12) Alex Chan (for homework screenshot)',
+        playAgainBtn: 'Play Again',
+        retryAllBtn: 'Retry from Stage 1',
+        masteryTitles: {
+          forward: 'Stages 1–4: Loss & Selling',
+          lossPct: 'Stages 5–6, 10: Find Loss %',
+          inverse: 'Stages 7–9: Reverse Cost Price'
+        }
+      }
+    };
+
+    /* ==========================================================================
+       4. 10 關專屬精細 SVG 魔物與勇者立繪
+       ========================================================================== */
+    const MONSTERS = [
+      {
+        zh: '商路史萊姆', en: 'Merchant Slime',
+        svg: `<svg viewBox="0 0 120 120">
+          <ellipse cx="60" cy="106" rx="44" ry="9" fill="rgba(0,0,0,0.35)"/>
+          <path d="M18 90 C18 44, 38 24, 60 24 C82 24, 102 44, 102 90 C102 102, 18 102, 18 90 Z" fill="#22c55e" stroke="#14532d" stroke-width="3.5"/>
+          <path d="M32 46 Q44 34 56 42" stroke="#86efac" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <circle cx="44" cy="64" r="8" fill="#ffffff"/><circle cx="46" cy="64" r="4" fill="#0f172a"/>
+          <circle cx="76" cy="64" r="8" fill="#ffffff"/><circle cx="74" cy="64" r="4" fill="#0f172a"/>
+          <path d="M50 80 Q60 88 70 80" stroke="#14532d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        zh: '哥布林商販（蝕讓試煉）', en: 'Goblin Peddler',
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="10,48 34,36 30,62" fill="#65a30d" stroke="#365314" stroke-width="3"/>
+          <polygon points="110,48 86,36 90,62" fill="#65a30d" stroke="#365314" stroke-width="3"/>
+          <circle cx="60" cy="60" r="30" fill="#84cc16" stroke="#365314" stroke-width="3.5"/>
+          <path d="M34 40 Q60 24 86 40" fill="#b45309" stroke="#78350f" stroke-width="2.5"/>
+          <circle cx="48" cy="58" r="6" fill="#fef08a"/><circle cx="48" cy="58" r="3" fill="#0f172a"/>
+          <circle cx="72" cy="58" r="6" fill="#fef08a"/><circle cx="72" cy="58" r="3" fill="#0f172a"/>
+          <path d="M46 76 L54 71 L60 76 L66 71 L74 76" stroke="#365314" stroke-width="3" fill="none"/>
+        </svg>`
+      },
+      {
+        zh: '寒霜魔像（清倉大虧蝕）', en: 'Frost Clearance Golem',
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="26" y="28" width="68" height="72" rx="14" fill="#64748b" stroke="#1e293b" stroke-width="4"/>
+          <polygon points="36,28 46,12 58,28" fill="#38bdf8"/><polygon points="64,28 76,12 86,28" fill="#38bdf8"/>
+          <rect x="38" y="48" width="16" height="8" rx="3" fill="#38bdf8"/><rect x="66" y="48" width="16" height="8" rx="3" fill="#38bdf8"/>
+          <path d="M42 78 L52 72 L60 78 L68 72 L78 78" stroke="#0f172a" stroke-width="4" fill="none"/>
+        </svg>`
+      },
+      {
+        zh: '赤銅魔像（低價拋售試煉）', en: 'Bronze Golem',
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="24" y="26" width="72" height="74" rx="16" fill="#9a3412" stroke="#431407" stroke-width="4"/>
+          <polygon points="32,26 44,8 56,26" fill="#facc15"/><polygon points="64,26 76,8 88,26" fill="#facc15"/>
+          <rect x="36" y="46" width="18" height="9" rx="3" fill="#fde047"/><rect x="66" y="46" width="18" height="9" rx="3" fill="#fde047"/>
+          <path d="M40 78 L50 70 L60 78 L70 70 L80 78" stroke="#fef08a" stroke-width="4" fill="none"/>
+        </svg>`
+      },
+      {
+        zh: '熔岩鑄幣蜥', en: 'Lava Mint Lizard',
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M24 92 Q24 34 60 30 Q96 34 96 92 Z" fill="#ea580c" stroke="#7c2d12" stroke-width="3.5"/>
+          <polygon points="52,30 60,12 68,30" fill="#facc15"/><polygon points="36,38 40,20 48,34" fill="#facc15"/><polygon points="84,38 80,20 72,34" fill="#facc15"/>
+          <circle cx="46" cy="58" r="7" fill="#fef08a"/><circle cx="46" cy="58" r="3.5" fill="#dc2626"/>
+          <circle cx="74" cy="58" r="7" fill="#fef08a"/><circle cx="74" cy="58" r="3.5" fill="#dc2626"/>
+          <path d="M42 78 Q60 88 78 78" stroke="#7c2d12" stroke-width="3.5" fill="none"/>
+        </svg>`
+      },
+      {
+        zh: '蒼穹銀狼', en: 'Sky Silver Wolf',
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="28,48 22,16 48,34" fill="#0284c7" stroke="#0c4a6e" stroke-width="3"/>
+          <polygon points="92,48 98,16 72,34" fill="#0284c7" stroke="#0c4a6e" stroke-width="3"/>
+          <path d="M26 62 L40 32 L80 32 L94 62 L76 96 L44 96 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="3.5"/>
+          <circle cx="46" cy="56" r="5.5" fill="#fef08a"/><circle cx="74" cy="56" r="5.5" fill="#fef08a"/>
+          <polygon points="54,68 66,68 60,76" fill="#0f172a"/>
+          <path d="M46 82 L54 76 L60 82 L66 76 L74 82" stroke="#ffffff" stroke-width="3" fill="none"/>
+        </svg>`
+      },
+      {
+        zh: '雷霆金鷹', en: 'Thunder Gold Hawk',
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M6 44 Q34 20 46 58 Q24 68 6 44 Z" fill="#eab308" stroke="#854d0e" stroke-width="3"/>
+          <path d="M114 44 Q86 20 74 58 Q96 68 114 44 Z" fill="#eab308" stroke="#854d0e" stroke-width="3"/>
+          <circle cx="60" cy="60" r="26" fill="#facc15" stroke="#854d0e" stroke-width="3.5"/>
+          <polygon points="50,34 60,16 70,34" fill="#ef4444"/>
+          <circle cx="49" cy="54" r="5" fill="#0f172a"/><circle cx="71" cy="54" r="5" fill="#0f172a"/>
+          <polygon points="50,64 70,64 60,82" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        zh: '黑鐵行會騎士', en: 'Guild Dark Knight',
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M32 98 L38 50 L82 50 L88 98 Z" fill="#334155" stroke="#0f172a" stroke-width="3.5"/>
+          <rect x="38" y="20" width="44" height="36" rx="12" fill="#475569" stroke="#0f172a" stroke-width="3.5"/>
+          <polygon points="38,24 26,10 44,18" fill="#a855f7"/><polygon points="82,24 94,10 76,18" fill="#a855f7"/>
+          <rect x="44" y="34" width="32" height="8" rx="3" fill="#0f172a"/>
+          <circle cx="52" cy="38" r="3" fill="#38bdf8"/><circle cx="68" cy="38" r="3" fill="#38bdf8"/>
+          <rect x="92" y="22" width="6" height="68" rx="3" fill="#c084fc" stroke="#581c87" stroke-width="2"/>
+        </svg>`
+      },
+      {
+        zh: '深淵大法師（逆推成本領主）', en: 'Abyssal Archmage (Boss)',
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="60,8 30,42 90,42" fill="#581c87" stroke="#facc15" stroke-width="2.5"/>
+          <path d="M26 102 L38 48 L82 48 L94 102 Z" fill="#6b21a8" stroke="#2e1065" stroke-width="3.5"/>
+          <circle cx="60" cy="46" r="15" fill="#1e1b4b"/>
+          <circle cx="54" cy="45" r="4" fill="#f43f5e"/><circle cx="66" cy="45" r="4" fill="#f43f5e"/>
+          <circle cx="96" cy="34" r="11" fill="#a855f7" stroke="#fde047" stroke-width="3"/>
+          <rect x="94" y="45" width="4.5" height="55" fill="#78350f"/>
+        </svg>`
+      },
+      {
+        zh: '魔龍王（商會最終首領）', en: 'Demon Dragon King (Final Boss)',
+        svg: `<svg viewBox="0 0 120 120">
+          <polygon points="6,36 32,14 38,62" fill="#991b1b" stroke="#450a0a" stroke-width="3"/>
+          <polygon points="114,36 88,14 82,62" fill="#991b1b" stroke="#450a0a" stroke-width="3"/>
+          <rect x="30" y="34" width="60" height="68" rx="18" fill="#7f1d1d" stroke="#450a0a" stroke-width="4"/>
+          <polygon points="36,34 22,8 50,28" fill="#facc15"/><polygon points="84,34 98,8 70,28" fill="#facc15"/>
+          <polygon points="50,30 60,14 70,30" fill="#f59e0b"/>
+          <circle cx="47" cy="56" r="6" fill="#fde047"/><circle cx="73" cy="56" r="6" fill="#fde047"/>
+          <path d="M42 78 L50 71 L60 78 L70 71 L78 78" stroke="#fde047" stroke-width="4" fill="none"/>
+        </svg>`
+      }
+    ];
+
+    function getHeroSVG(variant = 'normal') {
+      if (variant === 'legendary') {
+        return `<svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" fill="rgba(250, 204, 21, 0.24)" stroke="#facc15" stroke-width="3" stroke-dasharray="7 4"/>
+          <path d="M26 96 L36 52 L84 52 L94 96 Z" fill="#f59e0b" stroke="#b45309" stroke-width="3"/>
+          <circle cx="60" cy="38" r="19" fill="#fde68a" stroke="#b45309" stroke-width="3"/>
+          <polygon points="40,24 49,10 60,21 71,10 80,24" fill="#facc15" stroke="#b45309" stroke-width="2.5"/>
+          <circle cx="53" cy="38" r="3" fill="#1e293b"/><circle cx="67" cy="38" r="3" fill="#1e293b"/>
+          <path d="M54 46 Q60 51 66 46" stroke="#92400e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <rect x="92" y="18" width="7" height="66" rx="3.5" fill="#fef08a" stroke="#eab308" stroke-width="2"/>
+          <rect x="83" y="62" width="25" height="6" rx="3" fill="#f59e0b"/>
+        </svg>`;
+      }
+      if (variant === 'damaged') {
+        return `<svg viewBox="0 0 120 120">
+          <path d="M28 98 L36 54 L84 54 L92 98 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+          <path d="M42 54 L60 72 L78 54" fill="#60a5fa" opacity="0.55"/>
+          <circle cx="60" cy="40" r="18" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
+          <path d="M42 33 Q60 18 78 33 Z" fill="#1d4ed8"/>
+          <rect x="46" y="29" width="28" height="6" rx="2" fill="#f8fafc"/>
+          <circle cx="53" cy="41" r="2.8" fill="#0f172a"/><circle cx="67" cy="41" r="2.8" fill="#0f172a"/>
+          <rect x="90" y="26" width="6" height="58" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+          <rect x="82" y="64" width="22" height="5" rx="2" fill="#64748b"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 120 120">
+        <path d="M26 98 L35 52 L85 52 L94 98 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="3"/>
+        <path d="M44 52 L60 72 L76 52" fill="#93c5fd" opacity="0.7"/>
+        <circle cx="60" cy="39" r="18" fill="#ffedd5" stroke="#9a3412" stroke-width="3"/>
+        <path d="M41 32 Q60 15 79 32 Z" fill="#2563eb"/>
+        <circle cx="53" cy="40" r="3" fill="#0f172a"/><circle cx="67" cy="40" r="3" fill="#0f172a"/>
+        <path d="M55 47 Q60 51 65 47" stroke="#9a3412" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="90" y="20" width="6.5" height="64" rx="3" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+        <circle cx="93.2" cy="18" r="6" fill="#fde047"/>
+      </svg>`;
+    }
+
+    /* ==========================================================================
+       5. 遊戲核心狀態與儲存讀取
+       ========================================================================== */
+    const STORAGE_KEYS = {
+      lang: 'mh_pct_loss_lang_v1',
+      muted: 'mh_pct_loss_muted_v1',
+      bestTimed: 'mh_pct_loss_best_timed_v1',
+      bestPractice: 'mh_pct_loss_best_practice_v1'
+    };
+
+    const SLOT_ORDER = ['cost', 'lossPct', 'loss', 'selling'];
+
+    const state = {
+      lang: 'zh',
+      mode: 'timed',
+      stage: 1,
+      hp: 100,
+      score: 100,
+      combo: 0,
+      maxCombo: 0,
+      slots: { cost: '', lossPct: '', loss: '', selling: '' },
+      activeSlot: 'cost',
+      isLocked: false,
+      isPausedModal: false,
+      isFormatWarningModal: false,
+      currentQuestion: null,
+      currentStageHadError: false,
+      stageResults: [],
+      questionStartTime: 0,
+      gameStartTime: 0,
+      timerInterval: null,
+      elapsedInterval: null,
+      remainingSec: 60,
+      finalTimeStr: '00:00',
+      stats: {
+        forward: { attempts: 0, wrong: 0 },
+        lossPct: { attempts: 0, wrong: 0 },
+        inverse: { attempts: 0, wrong: 0 }
+      }
+    };
+
+    function loadPreferences() {
+      const savedLang = SafeStorage.getItem(STORAGE_KEYS.lang);
+      if (savedLang === 'en' || savedLang === 'zh') state.lang = savedLang;
+
+      const savedMuted = SafeStorage.getItem(STORAGE_KEYS.muted);
+      sfx.muted = savedMuted === '1';
+
+      updateBestScoreDisplay();
+      updateSoundButtonUI();
+    }
+
+    function updateBestScoreDisplay() {
+      const bTimed = parseInt(SafeStorage.getItem(STORAGE_KEYS.bestTimed) || '0', 10);
+      const bPrac = parseInt(SafeStorage.getItem(STORAGE_KEYS.bestPractice) || '0', 10);
+      document.getElementById('best-timed-val').textContent = isNaN(bTimed) ? 0 : bTimed;
+      document.getElementById('best-practice-val').textContent = isNaN(bPrac) ? 0 : bPrac;
+    }
+
+    function saveBestScore() {
+      const key = state.mode === 'timed' ? STORAGE_KEYS.bestTimed : STORAGE_KEYS.bestPractice;
+      const prev = parseInt(SafeStorage.getItem(key) || '0', 10);
+      if (state.score > prev) {
+        SafeStorage.setItem(key, String(state.score));
+      }
+      updateBestScoreDisplay();
+    }
+
+    function toggleSound() {
+      sfx.muted = !sfx.muted;
+      SafeStorage.setItem(STORAGE_KEYS.muted, sfx.muted ? '1' : '0');
+      updateSoundButtonUI();
+      if (!sfx.muted) sfx.click();
+    }
+
+    function updateSoundButtonUI() {
+      document.getElementById('btn-sound-toggle').textContent = sfx.muted ? '🔇' : '🔊';
+    }
+
+    function toggleLanguage() {
+      sfx.click();
+      state.lang = state.lang === 'zh' ? 'en' : 'zh';
+      SafeStorage.setItem(STORAGE_KEYS.lang, state.lang);
+      applyLanguage();
+    }
+
+    function t(key) {
+      return I18N[state.lang][key] || key;
+    }
+
+    function renderFormulasList(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const d = I18N[state.lang];
+      container.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-start gap-2.5">
+          <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-2 py-0.5 rounded-md whitespace-nowrap mt-0.5">${d.tagLossSell}</span>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-800 flex-1">${d.formulaLossSellHTML}</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-start gap-2.5">
+          <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-2 py-0.5 rounded-md whitespace-nowrap mt-0.5">${d.tagLossPct}</span>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-800 flex-1">${d.formulaLossPctHTML}</div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-start gap-2.5">
+          <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-2 py-0.5 rounded-md whitespace-nowrap mt-0.5">${d.tagCost}</span>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-800 flex-1">${d.formulaCostHTML}</div>
+        </div>
+      `;
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
+      document.title = state.lang === 'zh'
+        ? '《魔法勇者：百分數試煉》[虧蝕篇] | Magic Hero: Percentage Trial [Loss]'
+        : 'Magic Hero: Percentage Trial [Loss] | 《魔法勇者：百分數試煉》[虧蝕篇]';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (typeof I18N[state.lang][key] === 'string') {
+          el.textContent = I18N[state.lang][key];
+        }
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (typeof I18N[state.lang][key] === 'string') {
+          el.setAttribute('placeholder', I18N[state.lang][key]);
+        }
+      });
+
+      renderFormulasList('home-formula-list');
+      renderFormulasList('popover-formula-list');
+      updateBriefingText();
+
+      if (document.getElementById('battle-screen').classList.contains('active')) {
+        refreshBattleLabelsOnly();
+      }
+      if (document.getElementById('result-screen').classList.contains('active')) {
+        renderResultScreen(state.hp > 0);
+      }
+    }
+
+    function selectMode(mode) {
+      sfx.click();
+      state.mode = mode;
+      const btnTimed = document.getElementById('seg-timed');
+      const btnPrac = document.getElementById('seg-practice');
+      if (mode === 'timed') {
+        btnTimed.className = 'mode-seg-btn active py-2 px-3 rounded-xl text-sm sm:text-base font-black text-indigo-700 bg-white shadow-sm cursor-pointer transition';
+        btnPrac.className = 'mode-seg-btn py-2 px-3 rounded-xl text-sm sm:text-base font-black text-slate-700 bg-transparent cursor-pointer transition';
+      } else {
+        btnPrac.className = 'mode-seg-btn active py-2 px-3 rounded-xl text-sm sm:text-base font-black text-indigo-700 bg-white shadow-sm cursor-pointer transition';
+        btnTimed.className = 'mode-seg-btn py-2 px-3 rounded-xl text-sm sm:text-base font-black text-slate-700 bg-transparent cursor-pointer transition';
+      }
+      updateBriefingText();
+    }
+
+    function updateBriefingText() {
+      const box = document.getElementById('dynamic-briefing');
+      if (box) {
+        box.innerHTML = state.mode === 'timed' ? t('briefingTimed') : t('briefingPractice');
+      }
+    }
+
+    /* ==========================================================================
+       6. 全 10 關首戰指定題庫與同題型乾淨可除盡新數重試生成器
+       ========================================================================== */
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // 首戰 10 關嚴格按確認數值配置
+    const INITIAL_STAGE_PRESETS = {
+      1: { modeType: 'cost_pct', masteryCat: 'forward', cost: 100, lossPct: 20, loss: 20, selling: 80 },
+      2: { modeType: 'cost_pct_cheng', masteryCat: 'forward', cost: 200, lossPct: 15, loss: 30, selling: 170 },
+      3: { modeType: 'cost_pct_over50', masteryCat: 'forward', cost: 300, lossPct: 60, loss: 180, selling: 120 },
+      4: { modeType: 'cost_pct_cheng', masteryCat: 'forward', cost: 400, lossPct: 25, loss: 100, selling: 300 },
+      5: { modeType: 'cost_loss', masteryCat: 'lossPct', cost: 250, lossPct: 20, loss: 50, selling: 200 },
+      6: { modeType: 'cost_sell', masteryCat: 'lossPct', cost: 400, lossPct: 15, loss: 60, selling: 340 },
+      7: { modeType: 'pct_loss', masteryCat: 'inverse', cost: 240, lossPct: 25, loss: 60, selling: 180 },
+      8: { modeType: 'pct_loss', masteryCat: 'inverse', cost: 450, lossPct: 10, loss: 45, selling: 405 },
+      9: { modeType: 'pct_sell', masteryCat: 'inverse', cost: 300, lossPct: 20, loss: 60, selling: 240 },
+      10: { modeType: 'cost_sell', masteryCat: 'lossPct', cost: 500, lossPct: 25, loss: 125, selling: 375 }
+    };
+
+    function generateQuestionForStage(stageNum, avoidKey = '', isRetry = false) {
+      const preset = INITIAL_STAGE_PRESETS[stageNum];
+      let cost = preset.cost;
+      let lossPct = preset.lossPct;
+      let loss = preset.loss;
+      let selling = preset.selling;
+
+      if (isRetry) {
+        const isOver50 = preset.modeType === 'cost_pct_over50';
+        const isChengStage = preset.modeType === 'cost_pct_cheng';
+        const pctPool = isOver50
+          ? [60, 65, 70, 75, 80]
+          : (isChengStage ? [10, 15, 20, 25, 30] : [10, 15, 20, 25, 30]);
+        const costPool = [100, 120, 160, 200, 240, 250, 300, 320, 360, 400, 450, 500, 600];
+
+        let guard = 0;
+        while (guard < 90) {
+          guard++;
+          const candCost = pickRandom(costPool);
+          const candPct = pickRandom(pctPool);
+          if ((candCost * candPct) % 100 === 0) {
+            const candLoss = (candCost * candPct) / 100;
+            const candSell = candCost - candLoss;
+            const key = `${candCost}-${candPct}-${candLoss}-${candSell}`;
+            if (candSell > 0 && key !== avoidKey) {
+              cost = candCost;
+              lossPct = candPct;
+              loss = candLoss;
+              selling = candSell;
+              break;
+            }
+          }
+        }
+      }
+
+      let knownKeys = ['cost', 'lossPct'];
+      if (preset.modeType === 'cost_loss') knownKeys = ['cost', 'loss'];
+      else if (preset.modeType === 'cost_sell') knownKeys = ['cost', 'selling'];
+      else if (preset.modeType === 'pct_loss') knownKeys = ['lossPct', 'loss'];
+      else if (preset.modeType === 'pct_sell') knownKeys = ['lossPct', 'selling'];
+
+      return {
+        stageNum,
+        modeType: preset.modeType,
+        masteryCat: preset.masteryCat,
+        knownKeys,
+        cost,
+        lossPct,
+        loss,
+        selling,
+        key: `${cost}-${lossPct}-${loss}-${selling}`,
+        monster: MONSTERS[(stageNum - 1) % MONSTERS.length]
+      };
+    }
+
+    /* ==========================================================================
+       7. 兩段式 HKDSE 公開試標準設問生成 (融入商業虧蝕同義表述與「幾成」，零問號)
+       ========================================================================== */
+    function formatChengPhraseZh(pct) {
+      if (pct === 15) return '一成半';
+      if (pct === 25) return '兩成半';
+      if (pct === 10) return '一成';
+      if (pct === 20) return '兩成';
+      if (pct === 30) return '三成';
+      return `${pct}%`;
+    }
+
+    function buildContextStoryHTML(q) {
+      let conditionLine = '';
+      let questionLine = '';
+
+      if (state.lang === 'zh') {
+        switch (q.stageNum) {
+          case 1:
+            conditionLine = `魔法道具店以 $${q.cost} 購入一瓶回復藥水，因臨近保質期以虧蝕 ${q.lossPct}% 的價格售出。`;
+            questionLine = `求該回復藥水的虧蝕及售價。`;
+            break;
+          case 2:
+            conditionLine = `一件精靈斗篷的成本為 $${q.cost}，店長決定蝕讓${formatChengPhraseZh(q.lossPct)}（即虧蝕 ${q.lossPct}%）出售。`;
+            questionLine = `求該精靈斗篷的虧蝕及售價。`;
+            break;
+          case 3:
+            conditionLine = `一件過季魔導器的成本為 $${q.cost}，武器鋪季末清倉大虧蝕 ${q.lossPct}% 售出。`;
+            questionLine = `求該過季魔導器的虧蝕及清倉售價。`;
+            break;
+          case 4:
+            conditionLine = `一副龍鱗戰甲的成本為 $${q.cost}，商會以低於成本${formatChengPhraseZh(q.lossPct)}（即虧蝕 ${q.lossPct}%）的價格拋售。`;
+            questionLine = `求該龍鱗戰甲的虧蝕及售價。`;
+            break;
+          case 5:
+            conditionLine = `一本古代符文典籍的成本為 $${q.cost}，轉售時虧蝕了 $${q.loss}。`;
+            questionLine = `求該符文典籍的虧蝕百分率及售價。`;
+            break;
+          case 6:
+            conditionLine = `一對疾風長靴的成本為 $${q.cost}，商店最終以 $${q.selling} 蝕本售出。`;
+            questionLine = `求該疾風長靴的虧蝕及虧蝕百分率。`;
+            break;
+          case 7:
+            conditionLine = `某商行虧蝕 ${q.lossPct}% 售出一件秘銀胸甲，帳面損失了 $${q.loss}。`;
+            questionLine = `求該秘銀胸甲的成本及售價。`;
+            break;
+          case 8:
+            conditionLine = `某寶石商把一顆魔力藍寶石以虧蝕 ${q.lossPct}% 的價格售出，共虧蝕了 $${q.loss}。`;
+            questionLine = `求該藍寶石的成本及售價。`;
+            break;
+          case 9:
+            conditionLine = `【守護領主試煉】一件傳說神兵以 $${q.selling} 售出，已知商戶錄得的虧蝕百分率為 ${q.lossPct}%。`;
+            questionLine = `求該傳說神兵的成本及虧蝕。`;
+            break;
+          case 10:
+            conditionLine = `【商會最終首領決戰】魔龍王寶庫中一頂王者冠冕的成本為 $${q.cost}，拍賣急讓成交售價為 $${q.selling}。`;
+            questionLine = `求該王者冠冕的虧蝕及虧蝕百分率。`;
+            break;
+        }
+      } else {
+        switch (q.stageNum) {
+          case 1:
+            conditionLine = `A magic shop bought a healing potion for $${q.cost} and sold it at a loss of ${q.lossPct}%.`;
+            questionLine = `Find the loss and the selling price of the potion.`;
+            break;
+          case 2:
+            conditionLine = `The cost price of an elven cloak is $${q.cost}, and it is sold at a ${q.lossPct}% loss.`;
+            questionLine = `Find the loss and the selling price of the cloak.`;
+            break;
+          case 3:
+            conditionLine = `The cost price of an out-of-season arcane device is $${q.cost}, and it is cleared at a loss of ${q.lossPct}%.`;
+            questionLine = `Find the loss and the selling price of the device.`;
+            break;
+          case 4:
+            conditionLine = `The cost price of a dragon armor is $${q.cost}, and it is sold at ${q.lossPct}% below its cost price.`;
+            questionLine = `Find the loss and the selling price of the armor.`;
+            break;
+          case 5:
+            conditionLine = `The cost price of an ancient rune tome is $${q.cost}, and a loss of $${q.loss} is made when sold.`;
+            questionLine = `Find the percentage loss and the selling price.`;
+            break;
+          case 6:
+            conditionLine = `The cost price of a pair of wind boots is $${q.cost}, and they are sold at a loss for $${q.selling}.`;
+            questionLine = `Find the loss and the percentage loss.`;
+            break;
+          case 7:
+            conditionLine = `A merchant sold a mithril breastplate at a loss of ${q.lossPct}% and lost $${q.loss}.`;
+            questionLine = `Find the cost price and the selling price.`;
+            break;
+          case 8:
+            conditionLine = `A jeweller sold a magic sapphire at a ${q.lossPct}% loss, incurring a loss of $${q.loss}.`;
+            questionLine = `Find the cost price and the selling price.`;
+            break;
+          case 9:
+            conditionLine = `[Boss Trial] A legendary weapon is sold for $${q.selling} at a loss of ${q.lossPct}%.`;
+            questionLine = `Find the cost price and the loss of the weapon.`;
+            break;
+          case 10:
+            conditionLine = `[Final Boss Battle] A royal crown has a cost price of $${q.cost} and is sold for $${q.selling}.`;
+            questionLine = `Find the loss and the percentage loss.`;
+            break;
+        }
+      }
+
+      return `
+        <div class="quest-header-tag">${t('questBriefTag')}</div>
+        <div class="quest-line-condition">${conditionLine}</div>
+        <div class="quest-line-question">${questionLine}</div>
+      `;
+    }
+
+    /* ==========================================================================
+       8. 畫面切換、Timer 控制與自訂 CSS 中途退出彈窗 (零原生 confirm/alert)
+       ========================================================================== */
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+
+      const inBattle = screenId === 'battle-screen';
+      const hintBtn = document.getElementById('btn-formula-hint');
+      const hintIcon = document.getElementById('hint-icon');
+      document.getElementById('btn-home-top').style.display = inBattle ? 'inline-flex' : 'none';
+      hintBtn.style.display = inBattle ? 'inline-flex' : 'none';
+      hintBtn.disabled = state.mode === 'timed';
+      hintIcon.textContent = state.mode === 'timed' ? '🔒' : '💡';
+      document.getElementById('formula-popover').classList.remove('open');
+    }
+
+    function toggleFormulaPopover() {
+      if (state.mode === 'timed') return;
+      sfx.click();
+      document.getElementById('formula-popover').classList.toggle('open');
+    }
+
+    function clearTimers() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      if (state.elapsedInterval) {
+        clearInterval(state.elapsedInterval);
+        state.elapsedInterval = null;
+      }
+    }
+
+    function requestQuitToHome() {
+      sfx.click();
+      state.isPausedModal = true;
+      const overlay = document.getElementById('quit-confirm-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function cancelQuitToHome() {
+      sfx.click();
+      state.isPausedModal = false;
+      const overlay = document.getElementById('quit-confirm-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function confirmQuitToHome() {
+      sfx.click();
+      state.isPausedModal = false;
+      clearTimers();
+      document.getElementById('quit-confirm-overlay').classList.add('hidden');
+      document.getElementById('quit-confirm-overlay').classList.remove('flex');
+      document.getElementById('error-modal-overlay').classList.add('hidden');
+      document.getElementById('error-modal-overlay').classList.remove('flex');
+      showScreen('start-screen');
+    }
+
+    function formatMMSS(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startGame() {
+      sfx.init();
+      sfx.click();
+      clearTimers();
+
+      state.stage = 1;
+      state.hp = 100;
+      state.score = 100;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.slots = { cost: '', lossPct: '', loss: '', selling: '' };
+      state.activeSlot = 'cost';
+      state.isLocked = false;
+      state.isPausedModal = false;
+      state.isFormatWarningModal = false;
+      state.currentStageHadError = false;
+      state.stageResults = [];
+      state.gameStartTime = Date.now();
+      state.stats = {
+        forward: { attempts: 0, wrong: 0 },
+        lossPct: { attempts: 0, wrong: 0 },
+        inverse: { attempts: 0, wrong: 0 }
+      };
+
+      document.getElementById('error-modal-overlay').classList.add('hidden');
+      document.getElementById('error-modal-overlay').classList.remove('flex');
+      document.getElementById('quit-confirm-overlay').classList.add('hidden');
+      document.getElementById('quit-confirm-overlay').classList.remove('flex');
+      document.getElementById('hud-elapsed').textContent = '00:00';
+      document.getElementById('timer-wrapper').style.display = state.mode === 'timed' ? 'flex' : 'none';
+
+      showScreen('battle-screen');
+
+      state.elapsedInterval = setInterval(() => {
+        if (state.isPausedModal) return;
+        const sec = Math.floor((Date.now() - state.gameStartTime) / 1000);
+        document.getElementById('hud-elapsed').textContent = formatMMSS(sec);
+      }, 500);
+
+      loadStage(1, '', true);
+    }
+
+    function loadStage(stageNum, avoidKey = '', isFreshStage = true) {
+      state.stage = stageNum;
+      state.slots = { cost: '', lossPct: '', loss: '', selling: '' };
+      state.activeSlot = 'cost';
+      state.isLocked = false;
+      state.isFormatWarningModal = false;
+      if (isFreshStage) {
+        state.currentStageHadError = false;
+      }
+      state.currentQuestion = generateQuestionForStage(stageNum, avoidKey, !isFreshStage);
+      state.questionStartTime = Date.now();
+
+      renderCurrentStage();
+      startQuestionTimer();
+    }
+
+    function startQuestionTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      if (state.mode !== 'timed') return;
+
+      state.remainingSec = 60;
+      updateTimerUI();
+
+      state.timerInterval = setInterval(() => {
+        if (state.isLocked || state.isPausedModal) return;
+        state.remainingSec -= 1;
+        updateTimerUI();
+        if (state.remainingSec <= 0) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+          handleWrongAnswer(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const pct = Math.max(0, (state.remainingSec / 60) * 100);
+      const fill = document.getElementById('timer-fill');
+      fill.style.width = `${pct}%`;
+      fill.style.background = state.remainingSec > 20 ? '#22c55e' : (state.remainingSec > 10 ? '#f59e0b' : '#ef4444');
+      document.getElementById('timer-text').textContent = `${state.remainingSec}s`;
+    }
+
+    function updateHeroHPUI() {
+      document.getElementById('hero-hp-text').textContent = `${state.hp}%`;
+      const bar = document.getElementById('hero-hp-bar');
+      bar.style.width = `${state.hp}%`;
+      bar.style.background = state.hp > 40 ? '#22c55e' : (state.hp > 20 ? '#f59e0b' : '#ef4444');
+    }
+
+    function getElementDisplayName(slotKey) {
+      if (slotKey === 'cost') return t('labelCost');
+      if (slotKey === 'lossPct') return t('labelLossPct');
+      if (slotKey === 'loss') return t('labelLoss');
+      return t('labelSelling');
+    }
+
+    function refreshBattleLabelsOnly() {
+      const q = state.currentQuestion;
+      if (!q) return;
+
+      document.getElementById('monster-name').textContent = state.lang === 'zh' ? q.monster.zh : q.monster.en;
+      document.getElementById('quest-banner').textContent = I18N[state.lang].questBanner(state.stage);
+      document.getElementById('context-story-box').innerHTML = buildContextStoryHTML(q);
+      renderFourElementSlots();
+      updateDualLossBar(false);
+    }
+
+    function renderCurrentStage() {
+      const q = state.currentQuestion;
+      if (!q) return;
+
+      document.getElementById('hud-stage').textContent = `${state.stage}/10`;
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-combo').textContent = state.combo;
+      document.getElementById('keypad-stage-tag').textContent = `Lv.${state.stage}`;
+
+      updateHeroHPUI();
+      document.getElementById('hero-sprite-box').innerHTML = getHeroSVG(state.hp < 100 ? 'damaged' : 'normal');
+
+      document.getElementById('monster-name').textContent = state.lang === 'zh' ? q.monster.zh : q.monster.en;
+      document.getElementById('monster-hp-text').textContent = '100%';
+      document.getElementById('monster-hp-bar').style.width = '100%';
+      const monsterBox = document.getElementById('monster-sprite-box');
+      monsterBox.classList.remove('anim-defeat');
+      monsterBox.innerHTML = q.monster.svg;
+
+      document.getElementById('quest-banner').textContent = I18N[state.lang].questBanner(state.stage);
+      document.getElementById('context-story-box').innerHTML = buildContextStoryHTML(q);
+
+      renderFourElementSlots();
+      updateDualLossBar(false);
+    }
+
+    /* ==========================================================================
+       9. 四格平等輸入 + 下一格 ➔ 四格循環切換 + 全填解鎖確認鍵
+       ========================================================================== */
+    function isValidNumericString(str) {
+      if (str === '' || str === '.') return false;
+      return !isNaN(parseFloat(str));
+    }
+
+    function selectElementSlot(slotKey) {
+      if (state.isLocked) return;
+      sfx.switchSlot();
+      state.activeSlot = slotKey;
+      renderFourElementSlots();
+    }
+
+    function advanceNextSlot() {
+      if (state.isLocked) return;
+      sfx.switchSlot();
+      const curIdx = SLOT_ORDER.indexOf(state.activeSlot);
+      state.activeSlot = SLOT_ORDER[(curIdx + 1) % SLOT_ORDER.length];
+      renderFourElementSlots();
+    }
+
+    function renderFourElementSlots() {
+      SLOT_ORDER.forEach(key => {
+        const card = document.getElementById(`card-${key}`);
+        const valEl = document.getElementById(`val-${key}`);
+        const isFocused = state.activeSlot === key;
+        const rawVal = state.slots[key];
+
+        card.classList.toggle('active-focus', isFocused);
+
+        if (rawVal === '') {
+          valEl.innerHTML = isFocused
+            ? `<span class="blink-bar">▍</span>`
+            : `<span class="empty-dash">—</span>`;
+        } else {
+          valEl.textContent = rawVal;
+          valEl.style.color = '#0f172a';
+        }
+      });
+
+      const activeName = getElementDisplayName(state.activeSlot);
+      document.getElementById('keypad-target-prompt').textContent = `${t('promptPrefix')}${activeName}`;
+
+      const readout = document.getElementById('keypad-readout');
+      const curVal = state.slots[state.activeSlot];
+      const isPctSlot = state.activeSlot === 'lossPct';
+
+      if (isPctSlot) {
+        readout.innerHTML = curVal === ''
+          ? `<span class="placeholder">—</span><span class="fixed-pct">%</span>`
+          : `<span>${curVal}</span><span class="fixed-pct">%</span>`;
+      } else {
+        readout.innerHTML = curVal === ''
+          ? `<span class="placeholder">—</span>`
+          : `<span>${curVal}</span>`;
+      }
+
+      // 填滿四格有效數值才解鎖「確認送出」按鈕
+      const allFilled = SLOT_ORDER.every(k => isValidNumericString(state.slots[k]));
+      const submitBtn = document.getElementById('btn-submit-answer');
+      const submitIcon = document.getElementById('submit-btn-icon');
+      const submitText = document.getElementById('submit-btn-text');
+
+      submitBtn.disabled = !allFilled || state.isLocked;
+      if (allFilled) {
+        submitIcon.textContent = '⚔️';
+        submitText.textContent = t('submitReadyText');
+      } else {
+        submitIcon.textContent = '🔒';
+        submitText.textContent = t('submitLockedText');
+      }
+    }
+
+    function pressDigit(d) {
+      if (state.isLocked) return;
+      sfx.click();
+      const cur = state.slots[state.activeSlot];
+      if (cur.length >= 8) return;
+      if (cur === '0') {
+        state.slots[state.activeSlot] = d;
+      } else {
+        state.slots[state.activeSlot] = cur + d;
+      }
+      renderFourElementSlots();
+      updateDualLossBar(false);
+    }
+
+    function pressDecimal() {
+      if (state.isLocked) return;
+      sfx.click();
+      const cur = state.slots[state.activeSlot];
+      if (cur.includes('.') || cur.length >= 7) return;
+      if (cur === '') {
+        state.slots[state.activeSlot] = '0.';
+      } else {
+        state.slots[state.activeSlot] = cur + '.';
+      }
+      renderFourElementSlots();
+      updateDualLossBar(false);
+    }
+
+    function clearInput() {
+      if (state.isLocked) return;
+      sfx.click();
+      state.slots[state.activeSlot] = '';
+      renderFourElementSlots();
+      updateDualLossBar(false);
+    }
+
+    function backspaceInput() {
+      if (state.isLocked) return;
+      sfx.click();
+      state.slots[state.activeSlot] = state.slots[state.activeSlot].slice(0, -1);
+      renderFourElementSlots();
+      updateDualLossBar(false);
+    }
+
+    /* ==========================================================================
+       10. 雙段式動態虧蝕比例條 (成本 100% 框架內：左藍收回售價 ＋ 右紅橙虛線損失虧蝕)
+       ========================================================================== */
+    function updateDualLossBar(forceReveal) {
+      const labelEl = document.getElementById('ratio-bar-label');
+      const warnEl = document.getElementById('over50-badge');
+      const segSelling = document.getElementById('ratio-seg-selling');
+      const segLoss = document.getElementById('ratio-seg-loss');
+
+      const isBossStage = state.stage >= 7;
+      if (isBossStage && !forceReveal) {
+        labelEl.textContent = t('ratioFadedLabel');
+        warnEl.classList.remove('visible');
+        segSelling.style.width = '0%';
+        segLoss.style.width = '0%';
+        return;
+      }
+
+      labelEl.textContent = t('ratioActiveLabel');
+      const cVal = parseFloat(state.slots.cost);
+      const lVal = parseFloat(state.slots.loss);
+      const pctVal = parseFloat(state.slots.lossPct);
+      const sVal = parseFloat(state.slots.selling);
+
+      let lossFraction = 0; // 虧蝕佔成本的比例 (0 ~ 0.95)
+      if (!isNaN(cVal) && cVal > 0 && !isNaN(lVal) && lVal >= 0) {
+        lossFraction = Math.min(0.95, lVal / cVal);
+      } else if (!isNaN(cVal) && cVal > 0 && !isNaN(sVal) && sVal >= 0 && sVal <= cVal) {
+        lossFraction = Math.min(0.95, (cVal - sVal) / cVal);
+      } else if (!isNaN(pctVal) && pctVal > 0) {
+        lossFraction = Math.min(0.95, pctVal / 100);
+      }
+
+      if ((!isNaN(cVal) && cVal > 0) || (!isNaN(pctVal) && pctVal > 0)) {
+        const sellWidthPct = Math.max(5, (1 - lossFraction) * 100);
+        segSelling.style.width = `${sellWidthPct}%`;
+        segLoss.style.width = `${100 - sellWidthPct}%`;
+      } else {
+        segSelling.style.width = '0%';
+        segLoss.style.width = '0%';
+      }
+
+      warnEl.classList.toggle('visible', lossFraction > 0.5001);
+    }
+
+    /* ==========================================================================
+       11. 四步精準階梯錯因診斷系統（含「虧蝕篇」兩大經典迷思專屬攔截）
+           層級一：格式誤會防呆（不扣血）
+           層級二：讀題拆解錯誤（已知數位置填反或漏填）
+           層級三：虧蝕經典迷思攔截（第 9 關逆推成本倒加迷思、把售價佔比當虧蝕百分率迷思、一致性檢核）
+           層級四：計算未知目標有誤（高對比上下直式分數＋設 x 建立方程求解）
+       ========================================================================== */
+    function submitAnswer() {
+      if (state.isLocked) return;
+      if (!SLOT_ORDER.every(k => isValidNumericString(state.slots[k]))) return;
+
+      const q = state.currentQuestion;
+      if (!q) return;
+
+      const uCost = parseFloat(state.slots.cost);
+      const uPct = parseFloat(state.slots.lossPct);
+      const uLoss = parseFloat(state.slots.loss);
+      const uSell = parseFloat(state.slots.selling);
+
+      // 層級一（格式誤會防呆，不扣血）：虧蝕百分率欄誤填小數（例如 20% 填成 0.2）
+      if (!isNaN(uPct) && uPct > 0 && uPct < 2 && Math.abs(uPct * 100 - q.lossPct) < 0.001) {
+        showFormatReminderModal(uPct, q.lossPct);
+        return;
+      }
+
+      state.isLocked = true;
+      renderFourElementSlots();
+      updateDualLossBar(true);
+
+      state.stats[q.masteryCat].attempts += 1;
+
+      const isAllCorrect = (Math.abs(uCost - q.cost) < 0.001) &&
+                           (Math.abs(uPct - q.lossPct) < 0.001) &&
+                           (Math.abs(uLoss - q.loss) < 0.001) &&
+                           (Math.abs(uSell - q.selling) < 0.001);
+
+      if (isAllCorrect) {
+        handleCorrectAnswer();
+        return;
+      }
+
+      handleWrongAnswer(false);
+    }
+
+    function showFormatReminderModal(enteredDecimal, expectedPct) {
+      sfx.formatWarn();
+      state.isLocked = true;
+      state.isFormatWarningModal = true;
+
+      const card = document.getElementById('error-dialog-card');
+      card.className = 'bg-white rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl border-t-8 border-amber-500 flex flex-col gap-3';
+
+      const header = document.getElementById('error-dialog-header');
+      header.className = 'text-lg sm:text-xl font-black text-amber-700 flex items-center gap-2';
+      document.getElementById('error-dialog-icon').textContent = '💡';
+      document.getElementById('error-dialog-title-text').textContent = t('formatDialogTitle');
+
+      const detailEl = document.getElementById('error-formula-detail');
+      detailEl.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed';
+
+      const tipEl = document.getElementById('error-calc-tip');
+      const retryBtn = document.getElementById('btn-retry-question');
+      retryBtn.className = 'w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white border-none rounded-2xl py-3 font-black text-base cursor-pointer';
+      document.getElementById('retry-btn-label').textContent = t('retryFormatBtn');
+
+      if (state.lang === 'zh') {
+        detailEl.innerHTML = `你在【虧蝕百分率 (Loss %)】欄位輸入了小數 <b>${enteredDecimal}</b>，但欄位右側已經附有 <b>%</b> 符號囉！`;
+        tipEl.textContent = `💡 格式小提醒：因為格子已自帶「%」，請直接輸入「${expectedPct}」（顯示為 ${expectedPct}%），無需轉換成小數！`;
+      } else {
+        detailEl.innerHTML = `You entered the decimal <b>${enteredDecimal}</b> in the [Loss %] field, which already has a <b>%</b> symbol attached!`;
+        tipEl.textContent = `💡 Format Tip: Enter "${expectedPct}" directly (which displays as ${expectedPct}%) instead of converting to a decimal.`;
+      }
+
+      const overlay = document.getElementById('error-modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function handleCorrectAnswer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+
+      state.stageResults.push({
+        stage: state.stage,
+        firstTry: !state.currentStageHadError
+      });
+
+      const elapsedSec = (Date.now() - state.questionStartTime) / 1000;
+      const speedBonus = (state.mode === 'timed' && elapsedSec <= 20) ? 20 : 0;
+
+      state.score += (50 + speedBonus);
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      if (state.combo >= 3) sfx.combo();
+      else sfx.correct();
+
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-combo').textContent = state.combo;
+
+      const beam = document.getElementById('magic-beam');
+      beam.classList.remove('fire');
+      void beam.offsetWidth;
+      beam.classList.add('fire');
+
+      setTimeout(() => {
+        document.getElementById('monster-hp-bar').style.width = '0%';
+        document.getElementById('monster-hp-text').textContent = '0%';
+        document.getElementById('monster-sprite-box').classList.add('anim-defeat');
+      }, 280);
+
+      const toast = document.getElementById('success-toast');
+      toast.textContent = speedBonus > 0 ? t('hitSpeed') : t('hitNormal');
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        if (state.stage >= 10) {
+          finishGame(true);
+        } else {
+          loadStage(state.stage + 1, state.currentQuestion.key, true);
+        }
+      }, 1050);
+    }
+
+    function buildVerticalFractionHTML(numerator, denominator, extraMultiplier = '', resultText = '') {
+      return `
+        <div class="v-frac-equation">
+          <span class="v-frac">
+            <span class="v-frac-num">${numerator}</span>
+            <span class="v-frac-den">${denominator}</span>
+          </span>
+          ${extraMultiplier ? `<span>${extraMultiplier}</span>` : ''}
+          <span>=</span>
+          <span class="v-frac-ans">${resultText}</span>
+        </div>
+      `;
+    }
+
+    function handleWrongAnswer(isTimeout) {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+
+      sfx.wrong();
+      state.isFormatWarningModal = false;
+      state.currentStageHadError = true;
+
+      const q = state.currentQuestion;
+      if (isTimeout) state.stats[q.masteryCat].attempts += 1;
+      state.stats[q.masteryCat].wrong += 1;
+
+      state.combo = 0;
+      state.hp = Math.max(0, state.hp - 20);
+      document.getElementById('hud-combo').textContent = '0';
+      updateHeroHPUI();
+      document.getElementById('hero-sprite-box').innerHTML = getHeroSVG('damaged');
+
+      const app = document.getElementById('app-container');
+      app.classList.remove('shake-active');
+      void app.offsetWidth;
+      app.classList.add('shake-active');
+
+      if (state.hp <= 0) {
+        setTimeout(() => finishGame(false), 650);
+        return;
+      }
+
+      const uCost = parseFloat(state.slots.cost);
+      const uPct = parseFloat(state.slots.lossPct);
+      const uLoss = parseFloat(state.slots.loss);
+      const uSell = parseFloat(state.slots.selling);
+      const userMap = { cost: uCost, lossPct: uPct, loss: uLoss, selling: uSell };
+
+      const card = document.getElementById('error-dialog-card');
+      card.className = 'bg-white rounded-3xl w-full max-w-lg p-5 sm:p-6 shadow-2xl border-t-8 border-rose-600 flex flex-col gap-3';
+      const header = document.getElementById('error-dialog-header');
+      header.className = 'text-lg sm:text-xl font-black text-rose-700 flex items-center gap-2';
+      document.getElementById('error-dialog-icon').textContent = '💥';
+
+      const detailEl = document.getElementById('error-formula-detail');
+      detailEl.className = 'bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-sm sm:text-base font-extrabold text-slate-800 leading-relaxed';
+
+      const tipEl = document.getElementById('error-calc-tip');
+      const retryBtn = document.getElementById('btn-retry-question');
+      retryBtn.className = 'w-full bg-gradient-to-r from-rose-600 to-pink-600 text-white border-none rounded-2xl py-3 font-black text-base cursor-pointer disabled:opacity-50';
+      document.getElementById('retry-btn-label').textContent = t('retryBtn');
+      const titleTextEl = document.getElementById('error-dialog-title-text');
+
+      // 檢測層級二：題目給的兩個已知數是否皆填入正確格子
+      const isKnownCorrect = !isTimeout && q.knownKeys.every(k => Math.abs(userMap[k] - q[k]) < 0.001);
+
+      // 檢測層級三 迷思一：第 9 關逆推成本誤用售價倒加迷思（例如 240 × (1 + 20%) = 288 或把售價的 20% = 48 當成虧蝕）
+      const wrongDirectLoss = q.selling * (q.lossPct / 100);
+      const wrongReverseAddCost = q.selling * (1 + q.lossPct / 100);
+      const isReverseAddMultiplyTrap = !isTimeout && q.modeType === 'pct_sell' &&
+        (Math.abs(uCost - wrongReverseAddCost) < 0.01 || Math.abs(uLoss - wrongDirectLoss) < 0.01);
+
+      // 檢測層級三 迷思二：求虧蝕百分率時把「售價佔成本的百分率」（如 85% 或 75%）直接填入虧蝕百分率欄
+      const isForgotSubtract100Trap = !isTimeout && q.modeType === 'cost_sell' &&
+        Math.abs(uPct - (100 - q.lossPct)) < 0.01;
+
+      // 檢測層級三 一致性檢核：成本 − 虧蝕 ≠ 售價
+      const isInconsistentDiff = !isTimeout && isKnownCorrect && Math.abs((uCost - uLoss) - uSell) > 0.01;
+
+      if (!isTimeout && !isKnownCorrect) {
+        // 層級二：已知數位置填反或漏填
+        titleTextEl.textContent = t('errorDialogMisplacedTitle');
+        if (state.lang === 'zh') {
+          detailEl.innerHTML = `<b>讀題診斷：題目給的兩個已知條件位置不正確！</b>請先找出題目已知的兩個數值並放入正確欄位。<br><span class="text-sm text-slate-600">（本題正確四元素：成本 = <b>$${q.cost}</b>，虧蝕百分率 = <b>${q.lossPct}%</b>，虧蝕 = <b>$${q.loss}</b>，售價 = <b>$${q.selling}</b>）</span>`;
+          tipEl.textContent = '💡 讀題技巧：購入原價填入【成本】，蝕本賣出成交價填入【售價】，兩者差額（成本 − 售價）則是【虧蝕】！';
+        } else {
+          detailEl.innerHTML = `<b>Reading Diagnostic: The two given values from the brief were not placed in their exact slots!</b><br><span class="text-sm text-slate-600">(Correct 4 elements: Cost Price = <b>$${q.cost}</b>, Loss % = <b>${q.lossPct}%</b>, Loss = <b>$${q.loss}</b>, Selling Price = <b>$${q.selling}</b>)</span>`;
+          tipEl.textContent = '💡 Reading Tip: Put the original purchase price into [Cost Price], the final price into [Selling Price], and (Cost − Selling) into [Loss]!';
+        }
+      } else if (isReverseAddMultiplyTrap) {
+        // 層級三 迷思一：逆推成本誤用倒加迷思 → 引導設成本為 x 建立方程
+        titleTextEl.textContent = t('errorDialogMythTitle');
+        const factorStr = (1 - q.lossPct / 100).toFixed(2).replace(/\.00$/, '');
+        if (state.lang === 'zh') {
+          detailEl.innerHTML = `<b>商業逆推診斷：虧蝕百分率是以『成本』為基準計算的，不能直接用售價倒加 ${q.lossPct}%！</b><br>請設成本為 <i class="font-serif">x</i>，建立方程求解：
+            <div class="mt-1.5 text-sm text-slate-800 bg-white/80 rounded-lg px-2.5 py-1.5 border border-rose-200">
+              設成本為 <i class="font-serif">x</i>：<br>
+              <i class="font-serif">x</i> × (1 − ${q.lossPct}%) = ${q.selling} &nbsp;⇒&nbsp; ${factorStr}<i class="font-serif">x</i> = ${q.selling}
+            </div>
+            ${buildVerticalFractionHTML(q.selling, factorStr, '', `<i class="font-serif">x</i> = $${q.cost}`)}`;
+          tipEl.textContent = `💡 Boss 關方程求解：設成本為 x，列出「x × (1 − ${q.lossPct}%) = ${q.selling}」，移項得 x = ${q.selling} ÷ ${factorStr} = $${q.cost}，最後虧蝕 = $${q.cost} − $${q.selling} = $${q.loss}！`;
+        } else {
+          detailEl.innerHTML = `<b>Reverse Cost Trap Alert: Loss % is based on Cost Price, so you cannot add ${q.lossPct}% directly to the Selling Price!</b><br>Let <i class="font-serif">x</i> be the cost price and set up an equation:
+            <div class="mt-1.5 text-sm text-slate-800 bg-white/80 rounded-lg px-2.5 py-1.5 border border-rose-200">
+              Let <i class="font-serif">x</i> be the cost price:<br>
+              <i class="font-serif">x</i> × (1 − ${q.lossPct}%) = ${q.selling} &nbsp;⇒&nbsp; ${factorStr}<i class="font-serif">x</i> = ${q.selling}
+            </div>
+            ${buildVerticalFractionHTML(q.selling, factorStr, '', `<i class="font-serif">x</i> = $${q.cost}`)}`;
+          tipEl.textContent = `💡 Boss Equation Tip: Let x be the cost price: x × (1 − ${q.lossPct}%) = ${q.selling}, so x = ${q.selling} ÷ ${factorStr} = $${q.cost}!`;
+        }
+      } else if (isForgotSubtract100Trap) {
+        // 層級三 迷思二：求虧蝕百分率時把「售價佔成本的百分率」當成「虧蝕百分率」
+        titleTextEl.textContent = t('errorDialogMythTitle');
+        if (state.lang === 'zh') {
+          detailEl.innerHTML = `<b>迷思警示：「${uPct}%」是『售價佔成本的百分率』，忘記用 100% 相減！</b><br>必須先求出「虧蝕（成本 − 售價 = $${q.loss}）」，再除以成本：
+            ${buildVerticalFractionHTML(q.loss, q.cost, '× 100%', `${q.lossPct}%`)}`;
+          tipEl.textContent = `💡 記憶口訣：虧蝕百分率的分子永遠是「虧蝕（成本 − 售價 = $${q.loss}）」，分母永遠放「成本（$${q.cost}）」！`;
+        } else {
+          detailEl.innerHTML = `<b>Trap Alert: "${uPct}%" is Selling Price as a percentage of Cost Price—you forgot to subtract from 100%!</b><br>Divide Loss ($${q.cost} − $${q.selling} = $${q.loss}) by Cost Price:
+            ${buildVerticalFractionHTML(q.loss, q.cost, '× 100%', `${q.lossPct}%`)}`;
+          tipEl.textContent = `💡 Key Rule: The numerator for Loss % is always Loss ($${q.cost} − $${q.selling} = $${q.loss}), divided by Cost Price!`;
+        }
+      } else if (isInconsistentDiff) {
+        // 層級三 一致性檢核：成本 − 虧蝕 ≠ 售價
+        titleTextEl.textContent = t('errorDialogMythTitle');
+        if (state.lang === 'zh') {
+          detailEl.innerHTML = `<b>數量關係檢核：你填寫的「成本 ($${uCost}) − 虧蝕 ($${uLoss})」並不等於「售價 ($${uSell})」！</b><br>本題正確關係為：<b>$${q.cost} − $${q.loss} = $${q.selling}</b>（虧蝕百分率 = <b>${q.lossPct}%</b>）。`;
+          tipEl.textContent = '💡 自我驗算技巧：按下「確認送出」前，先心算檢查「成本 − 虧蝕 是否等於 售價」！';
+        } else {
+          detailEl.innerHTML = `<b>Consistency Check: Your Cost Price ($${uCost}) − Loss ($${uLoss}) does not equal Selling Price ($${uSell})!</b><br>Correct relation: <b>$${q.cost} − $${q.loss} = $${q.selling}</b> (Loss % = <b>${q.lossPct}%</b>).`;
+          tipEl.textContent = '💡 Self-Check Tip: Before submitting, verify that Cost Price − Loss = Selling Price!';
+        }
+      } else {
+        // 層級四：已知數拆解正確，計算未知目標有誤（高對比上下直式分數＋設 x 建立方程）
+        titleTextEl.textContent = t('errorDialogTitle');
+        const prefix = isTimeout
+          ? `${t('timeoutMsg')}<br>`
+          : (state.lang === 'zh' ? '✅ <b>條件拆解完全正確！</b>但計算出的未知數有誤，請檢視推導：<br>' : '✅ <b>Given values identified correctly!</b> Review the calculation below:<br>');
+
+        if (state.lang === 'zh') {
+          if (q.modeType === 'cost_pct' || q.modeType === 'cost_pct_cheng' || q.modeType === 'cost_pct_over50') {
+            detailEl.innerHTML = `${prefix}1. <b>虧蝕 = 成本 × 虧蝕百分率</b> = $${q.cost} × ${q.lossPct}% = <b>$${q.loss}</b><br>2. <b>售價 = 成本 − 虧蝕</b> = $${q.cost} − $${q.loss} = <b>$${q.selling}</b>`;
+            tipEl.textContent = '💡 計算機提示：先用「成本 × 虧蝕百分率%」求出虧蝕，再用「成本 − 虧蝕」即得售價！';
+          } else if (q.modeType === 'cost_loss') {
+            detailEl.innerHTML = `${prefix}1. <b>虧蝕百分率 = 虧蝕 ÷ 成本 × 100%</b>：
+              ${buildVerticalFractionHTML(q.loss, q.cost, '× 100%', `${q.lossPct}%`)}<br>2. <b>售價 = 成本 − 虧蝕</b> = $${q.cost} − $${q.loss} = <b>$${q.selling}</b>`;
+            tipEl.textContent = '💡 計算機提示：虧蝕百分率 = 虧蝕 ÷ 成本 × 100%，售價 = 成本 − 虧蝕！';
+          } else if (q.modeType === 'cost_sell') {
+            detailEl.innerHTML = `${prefix}1. <b>虧蝕 = 成本 − 售價</b> = $${q.cost} − $${q.selling} = <b>$${q.loss}</b><br>2. <b>虧蝕百分率 = 虧蝕 ÷ 成本 × 100%</b>：
+              ${buildVerticalFractionHTML(q.loss, q.cost, '× 100%', `${q.lossPct}%`)}`;
+            tipEl.textContent = '💡 計算機提示：先用「成本 − 售價」求出虧蝕，再除以成本乘以 100%！';
+          } else if (q.modeType === 'pct_loss') {
+            const decPct = (q.lossPct / 100).toFixed(2).replace(/\.00$/, '');
+            detailEl.innerHTML = `${prefix}1. <b>設成本為 <i class="font-serif">x</i>，建立方程求解</b>：<br>
+              <span class="text-sm text-slate-800">設成本為 <i class="font-serif">x</i>： &nbsp;<i class="font-serif">x</i> × ${q.lossPct}% = ${q.loss} &nbsp;⇒&nbsp; ${decPct}<i class="font-serif">x</i> = ${q.loss}</span>
+              ${buildVerticalFractionHTML(q.loss, decPct, '', `<i class="font-serif">x</i> = $${q.cost}`)}<br>2. <b>售價 = 成本 − 虧蝕</b> = $${q.cost} − $${q.loss} = <b>$${q.selling}</b>`;
+            tipEl.textContent = `💡 方程求解提示：設成本為 x，列出「x × ${q.lossPct}% = ${q.loss}」，移項得 x = ${q.loss} ÷ ${decPct} = $${q.cost}！`;
+          } else {
+            // pct_sell (第 9 關 Boss 戰：設成本為 x 建立方程求解)
+            const factorStr = (1 - q.lossPct / 100).toFixed(2).replace(/\.00$/, '');
+            detailEl.innerHTML = `${prefix}1. <b>設成本為 <i class="font-serif">x</i>，建立方程求解</b>：<br>
+              <span class="text-sm text-slate-800">設成本為 <i class="font-serif">x</i>： &nbsp;<i class="font-serif">x</i> × (1 − ${q.lossPct}%) = ${q.selling} &nbsp;⇒&nbsp; ${factorStr}<i class="font-serif">x</i> = ${q.selling}</span>
+              ${buildVerticalFractionHTML(q.selling, factorStr, '', `<i class="font-serif">x</i> = $${q.cost}`)}<br>2. <b>虧蝕 = 成本 − 售價</b> = $${q.cost} − $${q.selling} = <b>$${q.loss}</b>`;
+            tipEl.textContent = `💡 Boss 關方程求解：設成本為 x，列出「x × (1 − ${q.lossPct}%) = ${q.selling}」，移項計算 x = ${q.selling} ÷ ${factorStr} = $${q.cost}！`;
+          }
+        } else {
+          if (q.modeType === 'cost_pct' || q.modeType === 'cost_pct_cheng' || q.modeType === 'cost_pct_over50') {
+            detailEl.innerHTML = `${prefix}1. <b>Loss = Cost Price × Loss %</b> = $${q.cost} × ${q.lossPct}% = <b>$${q.loss}</b><br>2. <b>Selling Price = Cost Price − Loss</b> = $${q.cost} − $${q.loss} = <b>$${q.selling}</b>`;
+            tipEl.textContent = '💡 Calculator Tip: Multiply Cost Price by Loss % first, then subtract from Cost Price!';
+          } else if (q.modeType === 'cost_loss') {
+            detailEl.innerHTML = `${prefix}1. <b>Loss % = Loss ÷ Cost Price × 100%</b>:
+              ${buildVerticalFractionHTML(q.loss, q.cost, '× 100%', `${q.lossPct}%`)}<br>2. <b>Selling Price = Cost Price − Loss</b> = $${q.cost} − $${q.loss} = <b>$${q.selling}</b>`;
+            tipEl.textContent = '💡 Calculator Tip: Loss % = Loss ÷ Cost Price × 100%, Selling Price = Cost Price − Loss!';
+          } else if (q.modeType === 'cost_sell') {
+            detailEl.innerHTML = `${prefix}1. <b>Loss = Cost Price − Selling Price</b> = $${q.cost} − $${q.selling} = <b>$${q.loss}</b><br>2. <b>Loss % = Loss ÷ Cost Price × 100%</b>:
+              ${buildVerticalFractionHTML(q.loss, q.cost, '× 100%', `${q.lossPct}%`)}`;
+            tipEl.textContent = '💡 Calculator Tip: Subtract Selling Price from Cost Price first, then divide by Cost Price!';
+          } else if (q.modeType === 'pct_loss') {
+            const decPct = (q.lossPct / 100).toFixed(2).replace(/\.00$/, '');
+            detailEl.innerHTML = `${prefix}1. <b>Set up an equation to find Cost Price</b>:<br>
+              <span class="text-sm text-slate-800">Let <i class="font-serif">x</i> be the cost price: &nbsp;<i class="font-serif">x</i> × ${q.lossPct}% = ${q.loss} &nbsp;⇒&nbsp; ${decPct}<i class="font-serif">x</i> = ${q.loss}</span>
+              ${buildVerticalFractionHTML(q.loss, decPct, '', `<i class="font-serif">x</i> = $${q.cost}`)}<br>2. <b>Selling Price = Cost Price − Loss</b> = $${q.cost} − $${q.loss} = <b>$${q.selling}</b>`;
+            tipEl.textContent = `💡 Equation Tip: Let x be the cost price: x × ${q.lossPct}% = ${q.loss}, so x = ${q.loss} ÷ ${decPct} = $${q.cost}!`;
+          } else {
+            const factorStr = (1 - q.lossPct / 100).toFixed(2).replace(/\.00$/, '');
+            detailEl.innerHTML = `${prefix}1. <b>Set up an equation to find Cost Price</b>:<br>
+              <span class="text-sm text-slate-800">Let <i class="font-serif">x</i> be the cost price: &nbsp;<i class="font-serif">x</i> × (1 − ${q.lossPct}%) = ${q.selling} &nbsp;⇒&nbsp; ${factorStr}<i class="font-serif">x</i> = ${q.selling}</span>
+              ${buildVerticalFractionHTML(q.selling, factorStr, '', `<i class="font-serif">x</i> = $${q.cost}`)}<br>2. <b>Loss = Cost Price − Selling Price</b> = $${q.cost} − $${q.selling} = <b>$${q.loss}</b>`;
+            tipEl.textContent = `💡 Boss Equation Tip: Let x be the cost price: x × (1 − ${q.lossPct}%) = ${q.selling}, so x = ${q.selling} ÷ ${factorStr} = $${q.cost}!`;
+          }
+        }
+      }
+
+      retryBtn.disabled = true;
+      const overlay = document.getElementById('error-modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      setTimeout(() => {
+        retryBtn.disabled = false;
+      }, 600);
+    }
+
+    function confirmRetryQuestion() {
+      sfx.click();
+      const overlay = document.getElementById('error-modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+
+      if (state.isFormatWarningModal) {
+        state.isLocked = false;
+        state.isFormatWarningModal = false;
+        state.activeSlot = 'lossPct';
+        renderFourElementSlots();
+        return;
+      }
+
+      loadStage(state.stage, state.currentQuestion.key, false);
+    }
+
+    /* ==========================================================================
+       12. 結算畫面與教師批改戰況摘要渲染
+       ========================================================================== */
+    function finishGame(isCleared) {
+      clearTimers();
+      const totalSec = Math.floor((Date.now() - state.gameStartTime) / 1000);
+      state.finalTimeStr = formatMMSS(totalSec);
+
+      if (isCleared) {
+        sfx.victory();
+        saveBestScore();
+      } else {
+        sfx.gameover();
+      }
+
+      showScreen('result-screen');
+      renderResultScreen(isCleared);
+    }
+
+    function renderResultScreen(isCleared) {
+      const heroBox = document.getElementById('result-hero-svg');
+      const titleEl = document.getElementById('result-title');
+      const subEl = document.getElementById('result-subtitle');
+      const reminderEl = document.getElementById('gameover-formula-reminder');
+      const playAgainEl = document.getElementById('play-again-text');
+
+      if (isCleared) {
+        const isPerfect = state.hp === 100;
+        heroBox.innerHTML = getHeroSVG(isPerfect ? 'legendary' : 'damaged');
+        titleEl.className = isPerfect
+          ? 'text-2xl sm:text-3xl font-black tracking-wide text-amber-500'
+          : 'text-2xl sm:text-3xl font-black tracking-wide text-blue-600';
+        titleEl.textContent = isPerfect ? t('perfectTitle') : t('clearedTitle');
+        subEl.textContent = isPerfect ? t('perfectSub') : t('clearedSub');
+        reminderEl.classList.add('hidden');
+        playAgainEl.textContent = t('playAgainBtn');
+      } else {
+        heroBox.innerHTML = getHeroSVG('damaged');
+        titleEl.className = 'text-2xl sm:text-3xl font-black tracking-wide text-rose-600';
+        titleEl.textContent = t('gameoverTitle');
+        subEl.textContent = t('gameoverSub');
+        playAgainEl.textContent = t('retryAllBtn');
+
+        const q = state.currentQuestion;
+        reminderEl.classList.remove('hidden');
+        if (q) {
+          if (q.masteryCat === 'forward') reminderEl.innerHTML = `🔮 ${I18N[state.lang].formulaLossSellHTML}`;
+          else if (q.masteryCat === 'lossPct') reminderEl.innerHTML = `🔮 ${I18N[state.lang].formulaLossPctHTML}`;
+          else reminderEl.innerHTML = `🔮 ${I18N[state.lang].formulaCostHTML}`;
+        }
+      }
+
+      // 三大階段題型掌握度診斷
+      const mGrid = document.getElementById('mastery-grid');
+      const titles = I18N[state.lang].masteryTitles;
+      mGrid.innerHTML = ['forward', 'lossPct', 'inverse'].map(tp => {
+        const st = state.stats[tp];
+        let badge = '';
+        if (st.attempts === 0) {
+          badge = state.lang === 'zh' ? '⏳ 尚未挑戰' : '⏳ Not Reached';
+        } else if (st.wrong === 0) {
+          badge = state.lang === 'zh' ? '⭐⭐⭐ 完美掌握' : '⭐⭐⭐ Mastered';
+        } else if (st.wrong === 1) {
+          badge = state.lang === 'zh' ? '⭐⭐ 良好（1 次失誤）' : '⭐⭐ Good (1 Miss)';
+        } else {
+          badge = state.lang === 'zh' ? `⚠️ 需多練習（${st.wrong} 次失誤）` : `⚠️ Needs Practice (${st.wrong} Misses)`;
+        }
+        return `
+          <div class="bg-slate-50 border border-slate-300 rounded-xl p-2 flex flex-col gap-0.5">
+            <div class="text-xs font-extrabold text-slate-600">${titles[tp]}</div>
+            <div class="text-sm font-black text-slate-900">${badge}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 教師檢核總覽（本次試煉戰況摘要）
+      const firstTryCount = state.stageResults.filter(r => r.firstTry).length;
+      const correctedList = state.stageResults.filter(r => !r.firstTry).map(r => r.stage);
+      const logBox = document.getElementById('battle-log-summary');
+
+      if (state.lang === 'zh') {
+        const correctedStr = correctedList.length > 0
+          ? `${correctedList.length} 題（第 ${correctedList.join('、')} 關）`
+          : '0 題（全數一次過關！）';
+        logBox.innerHTML = `📊 <b>本次試煉戰況摘要：</b>一次通過：<span class="text-emerald-700">${firstTryCount} 題</span> ｜ 修正後通過：<span class="text-amber-700">${correctedStr}</span>`;
+      } else {
+        const correctedStr = correctedList.length > 0
+          ? `${correctedList.length} (Stage ${correctedList.join(', ')})`
+          : '0 (All First-Try Clears!)';
+        logBox.innerHTML = `📊 <b>Trial Battle Summary:</b> First-Try Clears: <span class="text-emerald-700">${firstTryCount}</span> | Corrected Clears: <span class="text-amber-700">${correctedStr}</span>`;
+      }
+
+      document.getElementById('rec-mode-val').textContent = state.mode === 'timed'
+        ? `⚡ ${t('modeTimed')}`
+        : `🌱 ${t('modePractice')}`;
+      document.getElementById('rec-score-val').textContent = state.score;
+      document.getElementById('rec-time-val').textContent = state.finalTimeStr || '00:00';
+      document.getElementById('rec-combo-val').textContent = state.maxCombo;
+    }
+
+    /* ==========================================================================
+       13. 啟動初始化
+       ========================================================================== */
+    window.onload = function () {
+      loadPreferences();
+      applyLanguage();
+    };
+  </script>
+</body>
+</html>
